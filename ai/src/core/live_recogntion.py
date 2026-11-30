@@ -4,7 +4,7 @@ import threading
 import cv2
 import numpy as np
 from datetime import datetime
-from core.face_engine import app
+from src.core.face_engine import app
 
 DATASET = "../dataset"
 THRESHOLD = 0.4          # 0.15 is too low: strangers will match. Tune with on-screen scores.
