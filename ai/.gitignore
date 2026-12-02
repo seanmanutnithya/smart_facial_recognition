@@ -1,3 +1,5 @@
 .venv/
 __pycache__/
 debug_out/
+.env
+.env.example.env
