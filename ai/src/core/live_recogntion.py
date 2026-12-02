@@ -5,45 +5,18 @@ import cv2
 import numpy as np
 from datetime import datetime
 from src.core.face_engine import app
-
+from src.class_model.Student import Student
 from pathlib import Path
 
+from src.class_model.CameraStream import CameraStream
 
 DATASET = os.getenv("FACE_DIR", str(Path(__file__).resolve().parents[2] / "../face"))
 THRESHOLD = 0.4          # 0.15 is too low: strangers will match. Tune with on-screen scores.
 CAMERA_INDEX = 0
-SCALE = 0.5              # detect on a half-size frame
+SCALE = 0.8              # detect on a half-size frame
 IMG_EXT = (".jpg", ".jpeg", ".png")
 RECOG_PER_SEC = 5
 
-
-
-class CameraStream:
-    """Reads frames in a background thread so we always have the newest one."""
-    def __init__(self, source=0, width=640, height=480):
-        self.cap = cv2.VideoCapture(source)
-        self.cap.set(cv2.CAP_PROP_FRAME_WIDTH, width)
-        self.cap.set(cv2.CAP_PROP_FRAME_HEIGHT, height)
-        self.cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*"MJPG"))
-        self.cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
-        self.opened = self.cap.isOpened()
-        self.frame = None
-        self.running = True
-        threading.Thread(target=self._loop, daemon=True).start()
-
-    def _loop(self):
-        while self.running:
-            ok, f = self.cap.read()
-            if ok:
-                self.frame = f
-
-    def read(self):
-        return self.frame
-
-    def stop(self):
-        self.running = False
-        time.sleep(0.1)
-        self.cap.release()
 
 
 def build_gallery():
@@ -53,6 +26,7 @@ def build_gallery():
         if not os.path.isdir(folder):
             continue
         count = 0
+        # file name
         for fname in sorted(os.listdir(folder)):
             if not fname.lower().endswith(IMG_EXT):
                 continue
@@ -72,7 +46,10 @@ def build_gallery():
                 continue
             embs.append(faces[0].normed_embedding)
             owners.append(person)
+            name, id = person.split("-")
             count += 1
+        s = Student(name,id)
+        # print("data: ",s.name,s.id)
         print(f"{person}: {count} images enrolled")
     if not embs:
         raise SystemExit("No faces enrolled. Check your dataset folder.")
@@ -80,11 +57,12 @@ def build_gallery():
 
 
 def main():
+    # owner folder name
+    # attendance obj
     matrix, owners = build_gallery()
     app.prepare(ctx_id=0, det_size=(320, 320))          # smaller size for live video
 
     attendance = {n: {"present": False, "time": None} for n in set(owners)}
-
     cam = CameraStream(CAMERA_INDEX)
     if not cam.opened:
         raise SystemExit("Cannot open camera. Try a different CAMERA_INDEX.")
@@ -117,6 +95,7 @@ def main():
                         hits[name] = hits.get(name, 0) + 1
                         if hits[name] >= 3 and not attendance[name]["present"]:
                             attendance[name] = {"present": True, "time": datetime.now().strftime("%H:%M:%S")}
+                            # server side
                             print(f"Attendance marked: {name} at {attendance[name]['time']}")
 
                     new.append(((face.bbox / SCALE).astype(int), name, score))
