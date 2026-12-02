@@ -6,14 +6,17 @@ import numpy as np
 from datetime import datetime
 from src.core.face_engine import app
 
+from pathlib import Path
 
 
-DATASET = "../dataset"
+DATASET = os.getenv("FACE_DIR", str(Path(__file__).resolve().parents[2] / "../face"))
 THRESHOLD = 0.4          # 0.15 is too low: strangers will match. Tune with on-screen scores.
 CAMERA_INDEX = 0
 SCALE = 0.5              # detect on a half-size frame
 IMG_EXT = (".jpg", ".jpeg", ".png")
 RECOG_PER_SEC = 5
+
+
 
 class CameraStream:
     """Reads frames in a background thread so we always have the newest one."""
@@ -61,8 +64,8 @@ def build_gallery():
             if max(h, w) > 1280:                       # shrink big photos
                 s = 1280 / max(h, w)
                 img = cv2.resize(img, None, fx=s, fy=s)
-            faces = app.get(img)
             t = time.time()
+            faces = app.get(img)
             print(f"app.get took {(time.time() - t) * 1000:.0f} ms")
             if len(faces) != 1 or faces[0].det_score < 0.6:
                 print(f"  SKIPPED {person}/{fname}: need exactly 1 clear face")
@@ -92,37 +95,39 @@ def main():
     lock = threading.Lock()
 
     def recognition_loop():
-
-
-
         nonlocal results
+        period = 1 / RECOG_PER_SEC
+        hits = {}
         while cam.running:
-
             t0 = time.time()
             frame = cam.read()
-            if frame is not None:pass
-            time.sleep(max(0, 1 / RECOG_PER_SEC - (time.time() - t0)))
+            if frame is not None:
+                small = cv2.resize(frame, None, fx=SCALE, fy=SCALE)
+               
+                seen = set()
+                new = []
+                for face in app.get(small):
+                    scores = matrix @ face.normed_embedding
+                    best = int(np.argmax(scores))
+                    score = float(scores[best])
+                    name = owners[best] if score >= THRESHOLD else "Unknown"
 
-            frame = cam.read()
-            if frame is None:
-                continue
-            small = cv2.resize(frame, None, fx=SCALE, fy=SCALE)
-            new = []
-            for face in app.get(small):
-                scores = matrix @ face.normed_embedding
-                best = int(np.argmax(scores))
-                score = float(scores[best])
-                name = owners[best] if score >= THRESHOLD else "Unknown"
+                    if name != "Unknown":
+                        seen.add(name)
+                        hits[name] = hits.get(name, 0) + 1
+                        if hits[name] >= 3 and not attendance[name]["present"]:
+                            attendance[name] = {"present": True, "time": datetime.now().strftime("%H:%M:%S")}
+                            print(f"Attendance marked: {name} at {attendance[name]['time']}")
 
-                if name != "Unknown" and not attendance[name]["present"]:
-                    attendance[name]["present"] = True
-                    attendance[name]["time"] = datetime.now().strftime("%H:%M:%S")
-                    print(f"Attendance marked: {name} at {attendance[name]['time']}")
+                    new.append(((face.bbox / SCALE).astype(int), name, score))
 
-                new.append(((face.bbox / SCALE).astype(int), name, score))
-            with lock:
-                results = new
-
+                for n in list(hits):          # reset anyone not seen in this pass
+                    if n not in seen:
+                        hits[n] = 0
+                with lock:
+                    results = new
+            time.sleep(max(0.0, period - (time.time() - t0)))
+   
     threading.Thread(target=recognition_loop, daemon=True).start()
 
     print("Camera started. Press 'q' to quit.")
@@ -145,10 +150,15 @@ def main():
         prev = now
 
         cv2.imshow("Face Recognition", frame)
-        if cv2.waitKey(1) & 0xFF == ord("q"):
+        if cv2.waitKey(20) & 0xFF == ord("q"):
             break
 
     cam.stop()
-    cv2.destroyAllWindows()
+    try:
+        while True :
+            ...
+    finally :
+        cam.stop()
+        cv2.destroyAllWindows()
 
 
