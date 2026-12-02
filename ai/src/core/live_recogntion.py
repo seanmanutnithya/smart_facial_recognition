@@ -6,12 +6,14 @@ import numpy as np
 from datetime import datetime
 from src.core.face_engine import app
 
+
+
 DATASET = "../dataset"
 THRESHOLD = 0.4          # 0.15 is too low: strangers will match. Tune with on-screen scores.
 CAMERA_INDEX = 0
 SCALE = 0.5              # detect on a half-size frame
 IMG_EXT = (".jpg", ".jpeg", ".png")
-
+RECOG_PER_SEC = 5
 
 class CameraStream:
     """Reads frames in a background thread so we always have the newest one."""
@@ -60,6 +62,8 @@ def build_gallery():
                 s = 1280 / max(h, w)
                 img = cv2.resize(img, None, fx=s, fy=s)
             faces = app.get(img)
+            t = time.time()
+            print(f"app.get took {(time.time() - t) * 1000:.0f} ms")
             if len(faces) != 1 or faces[0].det_score < 0.6:
                 print(f"  SKIPPED {person}/{fname}: need exactly 1 clear face")
                 continue
@@ -88,8 +92,17 @@ def main():
     lock = threading.Lock()
 
     def recognition_loop():
+
+
+
         nonlocal results
         while cam.running:
+
+            t0 = time.time()
+            frame = cam.read()
+            if frame is not None:pass
+            time.sleep(max(0, 1 / RECOG_PER_SEC - (time.time() - t0)))
+
             frame = cam.read()
             if frame is None:
                 continue
