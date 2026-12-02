@@ -3,3 +3,4 @@ __pycache__/
 debug_out/
 .env
 .env.example.env
+.env
