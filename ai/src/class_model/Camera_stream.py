@@ -3,7 +3,7 @@ import time
 import threading
 import cv2
 
-class CameraStream:
+class Camera_stream:
     """Reads frames in a background thread so we always have the newest one."""
     def __init__(self, source=0, width=640, height=480):
         self.cap = cv2.VideoCapture(source)
