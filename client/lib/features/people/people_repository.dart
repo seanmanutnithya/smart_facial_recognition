@@ -31,7 +31,11 @@ class MockPeopleRepository implements PeopleRepository {
       return created;
     }
     final i = _items.indexWhere((e) => e.id == p.id);
-    i >= 0 ? _items[i] = p : _items.add(p);
+    if (i >= 0) {
+      _items[i] = p;
+    } else {
+      _items.add(p);
+    }
     return p;
   }
 

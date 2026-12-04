@@ -35,7 +35,11 @@ class MockScheduleRepository implements ScheduleRepository {
       return created;
     }
     final i = _items.indexWhere((e) => e.id == s.id);
-    i >= 0 ? _items[i] = s : _items.add(s);
+    if (i >= 0) {
+      _items[i] = s;
+    } else {
+      _items.add(s);
+    }
     return s;
   }
 
