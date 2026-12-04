@@ -4,9 +4,9 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core.database import engine
-from app.main import app
-from app.models import (
+from components.src.config.database import engine
+from components.src.helper.security import SecurityService
+from components.src.model import (
     AcademicYear,
     AttendanceRecord,
     AuditLog,
@@ -20,8 +20,8 @@ from app.models import (
     Subject,
     User,
 )
-from app.core.security import SecurityService
-from app.services.attendance_service import AttendanceService
+from components.src.service.attendance_service import AttendanceService
+from index import app
 
 client = TestClient(app)
 
