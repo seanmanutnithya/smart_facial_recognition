@@ -5,13 +5,13 @@ import numpy as np
 from datetime import datetime
 
 from src.core.face_engine import app
-from ai.src.class_model.Camera_stream import Camera_stream
+from src.class_model.Camera_stream import Camera_stream
 from src.class_model.Record import Record
 from src.helper.owner_splitter import owner_splitter
 from src.core.build_gallery import build_gallery
 from src.constant.constant import CAMERA_INDEX,RECOG_PER_SEC,SCALE,THRESHOLD
 
-def main():
+def live_recognition():
     # owner folder name
     # attendance obj
     matrix, owners = build_gallery()

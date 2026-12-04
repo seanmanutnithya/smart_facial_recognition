@@ -2,7 +2,7 @@ import os
 import numpy as np
 from src.core.face_engine import get_embedding
 
-DATASET = "dataset"
+DATASET = "../face"
 THRESHOLD = 0.5
 IMG_EXT = (".jpg", ".jpeg", ".png")
 
@@ -82,5 +82,3 @@ def main():
         print("Only one person in the dataset, so there are no different-person scores.")
         print("Add at least one more person folder to tune the threshold.")
 
-if __name__ == "__main__":
-    main()
