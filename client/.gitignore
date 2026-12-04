@@ -1,0 +1,11 @@
+.dart_tool/
+build/
+pubspec.lock
+.idea/
+.DS_Store
+/android/
+/ios/
+/web/
+/windows/
+/linux/
+/macos/
