@@ -1,7 +1,8 @@
 .venv/
-__pycache__/
+__pycache__
 debug_out/
 .env
 .env.example.env
 .env
 .env.example
+.py
