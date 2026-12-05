@@ -5,10 +5,12 @@ import io
 
 import numpy as np
 from fastapi import FastAPI, File, Form, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
 from insightface.app import FaceAnalysis
 from PIL import Image
 
 app = FastAPI(title="Smart Facial Recognition")
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 fa = FaceAnalysis(name="buffalo_l", providers=["CPUExecutionProvider"])
 fa.prepare(ctx_id=-1, det_size=(640, 640))

@@ -1,11 +1,16 @@
+# Flutter / Dart
 .dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
 build/
-pubspec.lock
+*.iml
 .idea/
+
+# Secrets and local files (never push these)
+.env
+*.jks
+*.keystore
+key.properties
+android/local.properties
 .DS_Store
-/android/
-/ios/
-/web/
-/windows/
-/linux/
-/macos/
