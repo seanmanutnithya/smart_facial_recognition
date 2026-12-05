@@ -1,28 +1,36 @@
 import time
 import threading
 import cv2
-import numpy as np
+import numpy as np 
 from datetime import datetime
 
 from src.core.face_engine import app
-from src.class_model.Camera_stream import Camera_stream
+from src.core.camera_stream import Camera_stream
 from src.class_model.Record import Record
 from src.helper.owner_splitter import owner_splitter
 from src.core.build_gallery import build_gallery
-from src.constant.constant import CAMERA_INDEX,RECOG_PER_SEC,SCALE,THRESHOLD
+from src.constant.constant import CAMERA_SOURCE, RECOG_PER_SEC, SCALE, THRESHOLD
 
-def live_recognition():
+def live_recognition(source=None):
     # owner folder name
     # attendance obj
     matrix, owners = build_gallery()
     app.prepare(ctx_id=0, det_size=(320, 320))          # smaller size for live video
     attendance = {n: {"present": False, "time": None} for n in set(owners)}
 
-    cam = Camera_stream(CAMERA_INDEX)
+    cam_source = CAMERA_SOURCE if source is None else source
+    cam = Camera_stream(cam_source)
 
     if not cam.opened:
-        raise SystemExit("Cannot open camera. Try a different CAMERA_INDEX.")
+        raise SystemExit(
+            f"Cannot open camera source '{cam_source}'. "
+            "Check CAMERA_SOURCE (e.g. http://<iphone-ip>:4747/video or rtsp://...) and Wi-Fi connection."
+        )
+    deadline = time.time() + 10.0
     while cam.read() is None:
+        if time.time() > deadline:
+            cam.stop()
+            raise SystemExit(f"Timed out waiting for frames from '{cam_source}'.")
         time.sleep(0.01)
 
     results = []
@@ -75,32 +83,37 @@ def live_recognition():
     threading.Thread(target=recognition_loop, daemon=True).start()
     print("Camera started. Press 'q' to quit.")
     prev = time.time()
-    while True:
-        frame = cam.read().copy()
-        with lock:
-            current = list(results)
-
-        for (x1, y1, x2, y2), name, score in current:
-            color = (0, 200, 0) if name != "Unknown" else (0, 0, 255)
-            cv2.rectangle(frame, (x1, y1), (x2, y2), color, 2)
-            cv2.rectangle(frame, (x1, y1 - 28), (x2, y1), color, -1)
-            cv2.putText(frame, f"{name} ({score:.2f})", (x1 + 4, y1 - 8),
-                        cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 2)
-
-        now = time.time()
-        cv2.putText(frame, f"FPS: {1 / max(now - prev, 1e-6):.0f}", (10, 30),
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.8, (255, 255, 0), 2)
-        prev = now
-
-        cv2.imshow("Face Recognition", frame)
-        if cv2.waitKey(20) & 0xFF == ord("q"):
-            break
-
-    cam.stop()
     try:
-        while True :
-            ...
-    finally :
+        while True:
+            frame = cam.read()
+            if frame is None:
+                if cv2.waitKey(20) & 0xFF == ord("q"):
+                    break
+                continue
+
+            with lock:
+                current = list(results)
+
+            for (x1, y1, x2, y2), name, score in current:
+                color = (0, 200, 0) if name != "Unknown" else (0, 0, 255)
+                cv2.rectangle(frame, (x1, y1), (x2, y2), color, 2)
+                cv2.rectangle(frame, (x1, y1 - 28), (x2, y1), color, -1)
+                cv2.putText(frame, f"{name} ({score:.2f})", (x1 + 4, y1 - 8),
+                            cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 2)
+
+            if not cam.is_fresh():
+                cv2.putText(frame, "Stream stalled - reconnecting...", (10, 60),
+                            cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 0, 255), 2)
+
+            now = time.time()
+            cv2.putText(frame, f"FPS: {1 / max(now - prev, 1e-6):.0f}", (10, 30),
+                        cv2.FONT_HERSHEY_SIMPLEX, 0.8, (255, 255, 0), 2)
+            prev = now
+
+            cv2.imshow("Face Recognition", frame)
+            if cv2.waitKey(20) & 0xFF == ord("q"):
+                break
+    finally:
         cam.stop()
         cv2.destroyAllWindows()
 
