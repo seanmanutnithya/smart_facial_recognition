@@ -8,7 +8,7 @@ from src.helper.owner_splitter import owner_splitter
 api = FastAPI()
 
 matrix, owners = build_gallery()               # load once at startup
-face_app.prepare(ctx_id=0, det_size=(320, 320))
+face_app.prepare(ctx_id=0, det_size=(640, 640))
 
 @api.post("/recognize")
 def recognize(image: UploadFile = File(...)):
@@ -27,5 +27,5 @@ def recognize(image: UploadFile = File(...)):
         else:
             name, student_id = "Unknown", None
         faces.append({"name": name, "student_id": student_id, "score": score})
-
+ 
     return {"faces": faces}

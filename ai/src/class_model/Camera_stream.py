@@ -4,7 +4,7 @@ import cv2
 
 class Camera_stream:
     """Reads frames in a background thread so we always have the newest one."""
-    def __init__(self, source=0, width=640, height=480):
+    def __init__(self, source=0, width=640, height=640):
         self.cap = cv2.VideoCapture(source)
         self.cap.set(cv2.CAP_PROP_FRAME_WIDTH, width)
         self.cap.set(cv2.CAP_PROP_FRAME_HEIGHT, height)
