@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import 'schedule.dart';
 import '../data_providers.dart';
 
@@ -6,8 +7,9 @@ class ScheduleNotifier extends AsyncNotifier<List<Schedule>> {
   @override
   Future<List<Schedule>> build() => ref.read(scheduleRepositoryProvider).all();
 
-  Future<void> _reload() async =>
-      state = await AsyncValue.guard(() => ref.read(scheduleRepositoryProvider).all());
+  Future<void> _reload() async => state = await AsyncValue.guard(
+    () => ref.read(scheduleRepositoryProvider).all(),
+  );
 
   /// Rule: every group has the same schedules, so a NEW schedule is created
   /// for each group. Editing/deleting changes only the selected row.
@@ -19,7 +21,7 @@ class ScheduleNotifier extends AsyncNotifier<List<Schedule>> {
     await _reload();
   }
 
-  Future<void> update(Schedule s) async {
+  Future<void> updateSchedule(Schedule s) async {
     await ref.read(scheduleRepositoryProvider).save(s);
     await _reload();
   }
@@ -31,4 +33,6 @@ class ScheduleNotifier extends AsyncNotifier<List<Schedule>> {
 }
 
 final scheduleProvider =
-    AsyncNotifierProvider<ScheduleNotifier, List<Schedule>>(ScheduleNotifier.new);
+    AsyncNotifierProvider<ScheduleNotifier, List<Schedule>>(
+      ScheduleNotifier.new,
+    );

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/theme/app_theme.dart';
 import '../core/utils/formatters.dart';
 import '../core/utils/responsive.dart';
 import '../features/attendance/scan_result.dart';
@@ -20,7 +21,7 @@ class ScanResultScreen extends StatelessWidget {
       child: Column(children: [
         CircleAvatar(
           radius: 56,
-          backgroundColor: const Color(0xFFE0E7FF),
+          backgroundColor: AppColors.tile,
           child: Text(p.name[0], style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w700)),
         ),
         const SizedBox(height: 16),

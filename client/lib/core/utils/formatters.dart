@@ -12,5 +12,8 @@ String dm(DateTime d) {
   return '${d.day} ${m[d.month - 1]}';
 }
 
+/// 5 Dec 2026
+String fullDate(DateTime d) => '${dm(d)} ${d.year}';
+
 /// 0.93 -> 93%
 String pct(double v) => '${(v * 100).round()}%';

@@ -1,3 +1,16 @@
-# Smart Facial Recognition - Flutter client
+# Face Attendance client
 
-See the root README for the step-by-step guide.
+Flutter application for attendance sessions, face scanning, people, history,
+reports, and schedules. The entry point is `lib/main.dart`.
+
+From this directory, fetch dependencies and run the app:
+
+```bash
+flutter pub get
+flutter run
+flutter test
+```
+
+By default, the app uses sample data and accepts any non-empty sign-in
+credentials. For backend setup and build-time API configuration, see the
+[project README](../README.md).

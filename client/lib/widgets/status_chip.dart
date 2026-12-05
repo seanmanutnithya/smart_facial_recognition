@@ -63,3 +63,26 @@ extension ScanOutcomeUi on ScanOutcome {
         _ => const Color(0xFFFBBF24),
       };
 }
+
+/// Coloured dot + text, used in tables (like "● Completed").
+class StatusDot extends StatelessWidget {
+  const StatusDot(this.label, this.kind, {super.key});
+  final String label;
+  final ChipKind kind;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = switch (kind) {
+      ChipKind.green => const Color(0xFF16A34A),
+      ChipKind.amber => const Color(0xFFD97706),
+      ChipKind.red => const Color(0xFFDC2626),
+      ChipKind.indigo => const Color(0xFF4F46E5),
+      ChipKind.grey => const Color(0xFF9CA3AF),
+    };
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      Container(width: 8, height: 8, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+      const SizedBox(width: 6),
+      Text(label, style: const TextStyle(fontWeight: FontWeight.w500)),
+    ]);
+  }
+}

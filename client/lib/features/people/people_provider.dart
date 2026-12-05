@@ -1,4 +1,7 @@
+import 'dart:typed_data';
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../core/constants/app_constants.dart';
 import '../attendance/attendance_record.dart';
 import 'person.dart';
 import '../attendance/attendance_provider.dart';
@@ -13,6 +16,25 @@ class PeopleNotifier extends AsyncNotifier<List<Person>> {
 
   Future<void> save(Person p) async {
     await ref.read(peopleRepositoryProvider).save(p);
+    await _reload();
+  }
+
+  /// Register a new student with 3-5 face photos.
+  /// Real mode: uploads to POST /people so the server can learn the face.
+  Future<void> register(Person p, List<Uint8List> photos) async {
+    if (!AppConstants.useMock) {
+      final form = FormData.fromMap({
+        'code': p.code,
+        'name': p.name,
+        'group': p.group,
+        'images': [
+          for (var i = 0; i < photos.length; i++)
+            MultipartFile.fromBytes(photos[i], filename: 'face$i.jpg'),
+        ],
+      });
+      await ref.read(dioProvider).post('/people', data: form);
+    }
+    await ref.read(peopleRepositoryProvider).save(p.copyWith(photos: photos.length));
     await _reload();
   }
 

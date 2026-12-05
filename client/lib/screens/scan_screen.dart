@@ -147,7 +147,7 @@ class _MatchCard extends StatelessWidget {
       child: Column(children: [
         CircleAvatar(
           radius: 40,
-          backgroundColor: const Color(0xFFE0E7FF),
+          backgroundColor: AppColors.tile,
           child: Text(p?.name[0] ?? '?', style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w700)),
         ),
         const SizedBox(height: 10),

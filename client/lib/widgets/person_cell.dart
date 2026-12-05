@@ -11,8 +11,8 @@ class PersonCell extends StatelessWidget {
   Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
         CircleAvatar(
           radius: 18,
-          backgroundColor: unknown ? const Color(0xFFFEE2E2) : const Color(0xFFE0E7FF),
-          foregroundColor: unknown ? const Color(0xFF991B1B) : const Color(0xFF3730A3),
+          backgroundColor: unknown ? const Color(0xFFFEE2E2) : AppColors.tile,
+          foregroundColor: unknown ? const Color(0xFF991B1B) : AppColors.ink,
           child: Text(unknown ? '?' : name[0], style: const TextStyle(fontWeight: FontWeight.w700)),
         ),
         const SizedBox(width: 12),

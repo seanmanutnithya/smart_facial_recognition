@@ -1,83 +1,79 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../auth/auth_provider.dart';
+import '../core/navigation_provider.dart';
+import '../core/theme/app_theme.dart';
 import '../core/utils/responsive.dart';
+import '../widgets/app_sidebar.dart';
+import '../widgets/top_bar.dart';
 import 'history_screen.dart';
 import 'manage_screen.dart';
 import 'people_screen.dart';
+import 'register_student_screen.dart';
 import 'reports_screen.dart';
 import 'scan_screen.dart';
 import 'session_screen.dart';
 
-/// Sidebar on desktop, bottom bar on phones.
-class AppShell extends ConsumerStatefulWidget {
+/// Desktop: icon rail on the left, pill menu on top. Phone: bottom bar.
+class AppShell extends ConsumerWidget {
   const AppShell({super.key});
 
-  @override
-  ConsumerState<AppShell> createState() => _AppShellState();
-}
-
-class _AppShellState extends ConsumerState<AppShell> {
-  int _index = 0;
-
+  // Register student sits between Today and Scan.
   static const _items = [
-    (Icons.today_outlined, 'Today'),
-    (Icons.qr_code_scanner, 'Scan'),
-    (Icons.people_outline, 'People'),
-    (Icons.history, 'History'),
-    (Icons.bar_chart, 'Reports'),
-    (Icons.tune, 'Manage'),
+    SidebarItem(Icons.today_outlined, 'Today'),
+    SidebarItem(Icons.person_add_alt_1_outlined, 'Register'),
+    SidebarItem(Icons.qr_code_scanner, 'Scan'),
+    SidebarItem(Icons.people_outline, 'People'),
+    SidebarItem(Icons.history, 'History'),
+    SidebarItem(Icons.bar_chart, 'Reports'),
+    SidebarItem(Icons.tune, 'Manage'),
   ];
 
-  // Built on demand, so the camera is released when you leave the Scan tab.
-  Widget _page() => switch (_index) {
+  // Built on demand, so the camera is released when you leave a camera page.
+  Widget _page(int i) => switch (i) {
         0 => const SessionScreen(),
-        1 => const ScanScreen(),
-        2 => const PeopleScreen(),
-        3 => const HistoryScreen(),
-        4 => const ReportsScreen(),
+        1 => const RegisterStudentScreen(),
+        2 => const ScanScreen(),
+        3 => const PeopleScreen(),
+        4 => const HistoryScreen(),
+        5 => const ReportsScreen(),
         _ => const ManageScreen(),
       };
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final index = ref.watch(shellIndexProvider);
+    void select(int i) => ref.read(shellIndexProvider.notifier).state = i;
+    void signOut() => ref.read(authControllerProvider.notifier).logout();
+
     if (isDesktop(context)) {
       return Scaffold(
-        body: Row(children: [
-          NavigationRail(
-            extended: true,
-            minExtendedWidth: 220,
-            backgroundColor: Colors.white,
-            selectedIndex: _index,
-            onDestinationSelected: (i) => setState(() => _index = i),
-            leading: const Padding(
-              padding: EdgeInsets.symmetric(vertical: 16),
-              child: Text('Face Attendance', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+        body: SafeArea(
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            AppSidebar(items: _items, selected: index, onSelect: select),
+            Expanded(
+              child: Column(children: [
+                TopBar(items: _items, selected: index, onSelect: select, onSignOut: signOut),
+                Expanded(child: _page(index)),
+              ]),
             ),
-            trailing: Padding(
-              padding: const EdgeInsets.only(top: 16),
-              child: TextButton.icon(
-                onPressed: () => ref.read(authControllerProvider.notifier).logout(),
-                icon: const Icon(Icons.logout),
-                label: const Text('Sign out'),
-              ),
-            ),
-            destinations: [
-              for (final it in _items) NavigationRailDestination(icon: Icon(it.$1), label: Text(it.$2)),
-            ],
-          ),
-          const VerticalDivider(width: 1),
-          Expanded(child: _page()),
-        ]),
+          ]),
+        ),
       );
     }
     return Scaffold(
-      body: _page(),
+      appBar: AppBar(
+        backgroundColor: AppColors.bg,
+        surfaceTintColor: Colors.transparent,
+        title: const Text('Face Attendance', style: TextStyle(fontWeight: FontWeight.w700)),
+        actions: [IconButton(tooltip: 'Sign out', onPressed: signOut, icon: const Icon(Icons.logout))],
+      ),
+      body: _page(index),
       bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: (i) => setState(() => _index = i),
+        selectedIndex: index,
+        onDestinationSelected: select,
         destinations: [
-          for (final it in _items) NavigationDestination(icon: Icon(it.$1), label: it.$2),
+          for (final it in _items) NavigationDestination(icon: Icon(it.icon), label: it.label),
         ],
       ),
     );

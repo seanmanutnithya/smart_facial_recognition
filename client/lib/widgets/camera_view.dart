@@ -37,7 +37,10 @@ class _CameraViewState extends State<CameraView> {
           orElse: () => cams.first);
       final c = CameraController(cam, ResolutionPreset.medium, enableAudio: false);
       await c.initialize();
-      if (!mounted) return c.dispose();
+      if (!mounted) {
+        await c.dispose();
+        return;
+      }
       setState(() => _controller = c);
       _timer = Timer.periodic(const Duration(milliseconds: AppConstants.scanIntervalMs), (_) => _capture());
     } catch (_) {
@@ -71,7 +74,7 @@ class _CameraViewState extends State<CameraView> {
     final c = _controller;
     if (c != null) return ColoredBox(color: Colors.black, child: Center(child: CameraPreview(c)));
     return ColoredBox(
-      color: const Color(0xFF1F2937),
+      color: const Color(0xFF1A1A1A),
       child: Center(
         child: _failed
             ? Column(mainAxisSize: MainAxisSize.min, children: [

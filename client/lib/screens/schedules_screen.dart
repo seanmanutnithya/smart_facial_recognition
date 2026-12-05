@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../features/schedules/schedule.dart';
 import '../features/people/people_provider.dart';
 import '../features/schedules/schedule_provider.dart';
@@ -26,7 +27,13 @@ class SchedulesScreen extends ConsumerWidget {
       ],
       initial: s == null
           ? const {}
-          : {'group': s.group, 'subject': s.subject, 'teacher': s.teacher, 'time': s.time, 'room': s.room},
+          : {
+              'group': s.group,
+              'subject': s.subject,
+              'teacher': s.teacher,
+              'time': s.time,
+              'room': s.room,
+            },
     );
     if (v == null) return;
     final item = Schedule(
@@ -38,40 +45,64 @@ class SchedulesScreen extends ConsumerWidget {
       room: v['room']!,
     );
     final notifier = ref.read(scheduleProvider.notifier);
-    s == null ? await notifier.addForGroups(item, ref.read(groupsProvider)) : await notifier.update(item);
+    s == null
+        ? await notifier.addForGroups(item, ref.read(groupsProvider))
+        : await notifier.updateSchedule(item);
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => PageScaffold(
-        title: 'Schedules',
-        subtitle: 'Group, Subject, Teacher, Time, Room · every group has the same schedules',
-        actions: [FilledButton(onPressed: () => _edit(context, ref), child: const Text('+ Add schedule'))],
-        child: AsyncView(
-          value: ref.watch(scheduleProvider),
-          onRetry: () => ref.invalidate(scheduleProvider),
-          builder: (list) => SingleChildScrollView(
-            child: AppTable(
-              headers: const ['GROUP', 'SUBJECT', 'TEACHER', 'TIME', 'ROOM', 'ACTIONS'],
-              flex: const [2, 2, 2, 2, 2, 3],
-              rows: [
-                for (final s in list)
-                  [
-                    Text(s.group),
-                    Text(s.subject, style: const TextStyle(fontWeight: FontWeight.w600)),
-                    Text(s.teacher),
-                    Text(s.time),
-                    Text(s.room),
-                    Row(mainAxisSize: MainAxisSize.min, children: [
-                      TextButton(onPressed: () => _edit(context, ref, s), child: const Text('Edit')),
-                      TextButton(
-                        onPressed: () => ref.read(scheduleProvider.notifier).delete(s.id),
-                        child: const Text('Delete'),
-                      ),
-                    ]),
+    title: 'Schedules',
+    subtitle: 'Group, Subject, Teacher, Time, Room · every group has the same schedules',
+    actions: [
+      FilledButton(
+        onPressed: () => _edit(context, ref),
+        child: const Text('+ Add schedule'),
+      ),
+    ],
+    child: AsyncView(
+      value: ref.watch(scheduleProvider),
+      onRetry: () => ref.invalidate(scheduleProvider),
+      builder: (list) => SingleChildScrollView(
+        child: AppTable(
+          headers: const [
+            'GROUP',
+            'SUBJECT',
+            'TEACHER',
+            'TIME',
+            'ROOM',
+            'ACTIONS',
+          ],
+          flex: const [2, 2, 2, 2, 2, 3],
+          rows: [
+            for (final s in list)
+              [
+                Text(s.group),
+                Text(
+                  s.subject,
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+                Text(s.teacher),
+                Text(s.time),
+                Text(s.room),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    TextButton(
+                      onPressed: () => _edit(context, ref, s),
+                      child: const Text('Edit'),
+                    ),
+                    TextButton(
+                      onPressed: () =>
+                          ref.read(scheduleProvider.notifier).delete(s.id),
+                      child: const Text('Delete'),
+                    ),
                   ],
+                ),
               ],
-            ),
-          ),
+          ],
         ),
-      );
+      ),
+    ),
+  );
 }
