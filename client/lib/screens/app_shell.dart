@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../auth/auth_provider.dart';
 import '../core/utils/responsive.dart';
 import 'history_screen.dart';
 import 'manage_screen.dart';
@@ -8,14 +10,14 @@ import 'scan_screen.dart';
 import 'session_screen.dart';
 
 /// Sidebar on desktop, bottom bar on phones.
-class AppShell extends StatefulWidget {
+class AppShell extends ConsumerStatefulWidget {
   const AppShell({super.key});
 
   @override
-  State<AppShell> createState() => _AppShellState();
+  ConsumerState<AppShell> createState() => _AppShellState();
 }
 
-class _AppShellState extends State<AppShell> {
+class _AppShellState extends ConsumerState<AppShell> {
   int _index = 0;
 
   static const _items = [
@@ -51,6 +53,14 @@ class _AppShellState extends State<AppShell> {
             leading: const Padding(
               padding: EdgeInsets.symmetric(vertical: 16),
               child: Text('Face Attendance', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+            ),
+            trailing: Padding(
+              padding: const EdgeInsets.only(top: 16),
+              child: TextButton.icon(
+                onPressed: () => ref.read(authControllerProvider.notifier).logout(),
+                icon: const Icon(Icons.logout),
+                label: const Text('Sign out'),
+              ),
             ),
             destinations: [
               for (final it in _items) NavigationRailDestination(icon: Icon(it.$1), label: Text(it.$2)),

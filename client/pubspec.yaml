@@ -10,6 +10,7 @@ dependencies:
   flutter_riverpod: ^2.5.1
   dio: ^5.4.3
   camera: ^0.10.5
+  flutter_secure_storage: ^9.2.2
   image: ^4.2.0
 dev_dependencies:
   flutter_test:

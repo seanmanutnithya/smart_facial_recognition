@@ -8,16 +8,16 @@ Layouts built (from spec section 5): **5.1** real-time scan, **5.2** scan result
 ## Project layout
 ```
 client/lib
+  main.dart    app start + sign-in gate
   core/        constants, theme, formatters, image utils
-  features/    models + repositories (interface, mock, API) per feature
-  providers/   Riverpod state (scan controller, records, people, ...)
-  screens/     one file per layout
+  auth/        token storage + sign-in state
+  features/    models, repositories (sample data / API) and state per feature
+  screens/     one file per layout (5.1 ... 5.10) + login + app shell
   widgets/     shared UI pieces (chips, table, camera, dialogs)
 backend/       FastAPI + InsightFace matching server
 docker-compose.yml
 ```
-Rule: screens never talk to the server. They use a **repository** through a
-**provider**, so mock data and the real API are swapped in one place.
+Rule: screens never talk to the server. They use a repository through a provider.
 
 ## Steps (one git commit each: see `git log --oneline`)
 1. Scaffold  2. Core  3. Models  4. Repositories + providers  5. Shared widgets
@@ -30,7 +30,7 @@ Rule: screens never talk to the server. They use a **repository** through a
 cd client
 flutter create .            # generates platform folders once
 flutter pub get
-flutter run -d chrome       # sample data, works with or without a camera
+flutter run -d chrome       # sample data, sign in with any text
 flutter test
 ```
 

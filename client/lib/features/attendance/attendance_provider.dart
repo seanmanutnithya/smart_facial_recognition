@@ -1,11 +1,11 @@
 import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../core/constants/app_constants.dart';
-import '../features/attendance/attendance_record.dart';
-import '../features/attendance/attendance_status.dart';
-import '../features/attendance/scan_result.dart';
-import '../features/attendance/session_info.dart';
-import 'core_providers.dart';
+import '../../core/constants/app_constants.dart';
+import 'attendance_record.dart';
+import 'attendance_status.dart';
+import 'scan_result.dart';
+import 'session_info.dart';
+import '../data_providers.dart';
 
 /// The session being taken right now (one active session in this demo).
 const currentSessionId = 1;

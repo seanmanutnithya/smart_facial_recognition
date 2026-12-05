@@ -1,13 +1,13 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/constants/app_constants.dart';
-import '../features/attendance/api_attendance_repository.dart';
-import '../features/attendance/attendance_repository.dart';
-import '../features/attendance/mock_attendance_repository.dart';
-import '../features/history/history_repository.dart';
-import '../features/people/people_repository.dart';
-import '../features/reports/report_repository.dart';
-import '../features/schedules/schedule_repository.dart';
+import 'attendance/api_attendance_repository.dart';
+import 'attendance/attendance_repository.dart';
+import 'attendance/mock_attendance_repository.dart';
+import 'history/history_repository.dart';
+import 'people/people_repository.dart';
+import 'reports/report_repository.dart';
+import 'schedules/schedule_repository.dart';
 
 final dioProvider = Provider<Dio>((ref) => Dio(BaseOptions(
       baseUrl: AppConstants.apiBaseUrl,

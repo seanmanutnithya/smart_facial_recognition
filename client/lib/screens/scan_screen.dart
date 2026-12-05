@@ -4,7 +4,7 @@ import '../core/theme/app_theme.dart';
 import '../core/utils/formatters.dart';
 import '../core/utils/responsive.dart';
 import '../features/attendance/scan_result.dart';
-import '../providers/attendance_providers.dart';
+import '../features/attendance/attendance_provider.dart';
 import '../widgets/app_card.dart';
 import '../widgets/camera_view.dart';
 import '../widgets/face_frame.dart';

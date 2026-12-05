@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../features/attendance/attendance_record.dart';
-import '../features/people/person.dart';
-import 'attendance_providers.dart';
-import 'core_providers.dart';
+import '../attendance/attendance_record.dart';
+import 'person.dart';
+import '../attendance/attendance_provider.dart';
+import '../data_providers.dart';
 
 class PeopleNotifier extends AsyncNotifier<List<Person>> {
   @override

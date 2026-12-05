@@ -4,7 +4,7 @@ import '../core/theme/app_theme.dart';
 import '../core/utils/formatters.dart';
 import '../features/attendance/attendance_record.dart';
 import '../features/attendance/attendance_status.dart';
-import '../providers/attendance_providers.dart';
+import '../features/attendance/attendance_provider.dart';
 import '../widgets/app_table.dart';
 import '../widgets/async_view.dart';
 import '../widgets/page_scaffold.dart';

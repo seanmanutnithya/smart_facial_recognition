@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../features/schedules/schedule.dart';
-import 'core_providers.dart';
+import 'schedule.dart';
+import '../data_providers.dart';
 
 class ScheduleNotifier extends AsyncNotifier<List<Schedule>> {
   @override

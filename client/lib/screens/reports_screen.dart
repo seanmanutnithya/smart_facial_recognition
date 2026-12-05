@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/utils/formatters.dart';
 import '../features/reports/report_models.dart';
-import '../providers/report_providers.dart';
+import '../features/reports/report_provider.dart';
 import '../widgets/app_table.dart';
 import '../widgets/async_view.dart';
 import '../widgets/page_scaffold.dart';

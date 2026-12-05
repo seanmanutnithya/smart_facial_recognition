@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/utils/formatters.dart';
-import '../providers/attendance_providers.dart';
-import '../providers/people_providers.dart';
+import '../features/attendance/attendance_provider.dart';
+import '../features/people/people_provider.dart';
 import '../widgets/app_table.dart';
 import '../widgets/async_view.dart';
 import '../widgets/page_scaffold.dart';

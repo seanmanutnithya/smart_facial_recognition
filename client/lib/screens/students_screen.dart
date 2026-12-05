@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../features/people/person.dart';
-import '../providers/people_providers.dart';
+import '../features/people/people_provider.dart';
 import '../widgets/app_table.dart';
 import '../widgets/async_view.dart';
 import '../widgets/fields_dialog.dart';
