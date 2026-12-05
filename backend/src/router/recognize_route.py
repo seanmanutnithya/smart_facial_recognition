@@ -3,8 +3,7 @@ import httpx
 from fastapi import APIRouter, UploadFile, File, HTTPException
 
 router = APIRouter(prefix="/recognize", tags=["recognize"])
-AI_URL = os.getenv("AI_URL", "http://127.0.0.1:8001")
-
+AI_URL = os.getenv("AI_URL")
 @router.post("")
 async def recognize(image: UploadFile = File(...)):
     content = await image.read()
