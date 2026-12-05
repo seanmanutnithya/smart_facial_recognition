@@ -6,3 +6,6 @@ debug_out/
 .env
 .env.example
 .py
+
+main.py 
+readme.md
