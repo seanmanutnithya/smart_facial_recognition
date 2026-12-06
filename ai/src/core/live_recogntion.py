@@ -3,6 +3,8 @@ import threading
 import cv2
 import numpy as np 
 from datetime import datetime
+from uniface.spoofing import MiniFASNet
+
 
 from src.core.face_engine import app
 from src.core.camera_stream import Camera_stream
@@ -10,6 +12,8 @@ from src.class_model.Record import Record
 from src.helper.owner_splitter import owner_splitter
 from src.core.build_gallery import build_gallery
 from src.constant.constant import CAMERA_SOURCE, RECOG_PER_SEC, SCALE, THRESHOLD
+
+spoofer = MiniFASNet()
 
 def live_recognition(source=None):
     # owner folder name
@@ -50,6 +54,13 @@ def live_recognition(source=None):
                 new = []
 
                 for face in app.get(small):
+
+                    # fake face detection
+                    spoof = spoofer.predict(small,face.bbox)
+                    if not spoof.is_real or spoof.confidence < THRESHOLD :
+                        new.append(((face.bbox / SCALE).astype(int),"Fake",spoof.confidence))
+                        continue
+
                     scores = matrix @ face.normed_embedding
                     best = int(np.argmax(scores))
                     score = float(scores[best])
@@ -95,7 +106,14 @@ def live_recognition(source=None):
                 current = list(results)
 
             for (x1, y1, x2, y2), name, score in current:
-                color = (0, 200, 0) if name != "Unknown" else (0, 0, 255)
+
+                # color = (0, 200, 0) if name != "Unknown" else (0, 0, 255)
+                if name == "Fake" :
+                    color = (0,0,255)
+                elif name == "Unknown":
+                    color = (0,165,255)
+                else : color = (0,200,0)
+                
                 cv2.rectangle(frame, (x1, y1), (x2, y2), color, 2)
                 cv2.rectangle(frame, (x1, y1 - 28), (x2, y1), color, -1)
                 cv2.putText(frame, f"{name} ({score:.2f})", (x1 + 4, y1 - 8),
