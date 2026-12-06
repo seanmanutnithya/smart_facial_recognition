@@ -7,7 +7,7 @@ import '../features/attendance/scan_result.dart';
 import '../features/attendance/attendance_provider.dart';
 import '../widgets/app_card.dart';
 import '../widgets/camera_view.dart';
-import '../widgets/face_frame.dart';
+import '../widgets/match_tag.dart';
 import '../widgets/page_scaffold.dart';
 import '../widgets/person_cell.dart';
 import '../widgets/status_chip.dart';
@@ -63,7 +63,13 @@ class _VideoPanel extends ConsumerWidget {
             if (scan.busy) const StatusChip('Scanning…', ChipKind.grey),
           ]),
         ),
-        Center(child: FaceFrame(result: scan.last)),
+        if (scan.last != null)
+          Positioned(
+            top: 56,
+            left: 16,
+            right: 16,
+            child: Center(child: MatchTag(result: scan.last!)),
+          ),
         Positioned(
           left: 16,
           right: 16,

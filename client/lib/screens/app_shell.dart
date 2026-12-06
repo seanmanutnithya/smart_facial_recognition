@@ -4,7 +4,6 @@ import '../auth/auth_provider.dart';
 import '../core/navigation_provider.dart';
 import '../core/theme/app_theme.dart';
 import '../core/utils/responsive.dart';
-import '../widgets/app_sidebar.dart';
 import '../widgets/top_bar.dart';
 import 'history_screen.dart';
 import 'manage_screen.dart';
@@ -14,19 +13,19 @@ import 'reports_screen.dart';
 import 'scan_screen.dart';
 import 'session_screen.dart';
 
-/// Desktop: icon rail on the left, pill menu on top. Phone: bottom bar.
+/// Desktop: pill menu on top (one navigation bar). Phone: bottom bar.
 class AppShell extends ConsumerWidget {
   const AppShell({super.key});
 
   // Register student sits between Today and Scan.
   static const _items = [
-    SidebarItem(Icons.today_outlined, 'Today'),
-    SidebarItem(Icons.person_add_alt_1_outlined, 'Register'),
-    SidebarItem(Icons.qr_code_scanner, 'Scan'),
-    SidebarItem(Icons.people_outline, 'People'),
-    SidebarItem(Icons.history, 'History'),
-    SidebarItem(Icons.bar_chart, 'Reports'),
-    SidebarItem(Icons.tune, 'Manage'),
+    NavItem(Icons.today_outlined, 'Today'),
+    NavItem(Icons.person_add_alt_1_outlined, 'Register'),
+    NavItem(Icons.qr_code_scanner, 'Scan'),
+    NavItem(Icons.people_outline, 'People'),
+    NavItem(Icons.history, 'History'),
+    NavItem(Icons.bar_chart, 'Reports'),
+    NavItem(Icons.tune, 'Manage'),
   ];
 
   // Built on demand, so the camera is released when you leave a camera page.
@@ -47,16 +46,12 @@ class AppShell extends ConsumerWidget {
     void signOut() => ref.read(authControllerProvider.notifier).logout();
 
     if (isDesktop(context)) {
+      // Desktop: only the top pill menu (no vertical icon rail).
       return Scaffold(
         body: SafeArea(
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            AppSidebar(items: _items, selected: index, onSelect: select),
-            Expanded(
-              child: Column(children: [
-                TopBar(items: _items, selected: index, onSelect: select, onSignOut: signOut),
-                Expanded(child: _page(index)),
-              ]),
-            ),
+          child: Column(children: [
+            TopBar(items: _items, selected: index, onSelect: select, onSignOut: signOut),
+            Expanded(child: _page(index)),
           ]),
         ),
       );

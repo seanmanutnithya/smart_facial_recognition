@@ -10,8 +10,8 @@ import '../widgets/app_card.dart';
 import '../widgets/page_scaffold.dart';
 import '../widgets/photo_camera.dart';
 
-const _maxPhotos = 5;
-const _minPhotos = 3;
+const _requiredPhotos = 3;
+const _photoLabels = ['Front', 'Left', 'Right'];
 
 /// Register student: ID, name, group + 3 to 5 face photos from the camera.
 class RegisterStudentScreen extends ConsumerStatefulWidget {
@@ -38,7 +38,7 @@ class _RegisterStudentScreenState extends ConsumerState<RegisterStudentScreen> {
   }
 
   Future<void> _capture() async {
-    if (_photos.length >= _maxPhotos) return;
+    if (_photos.length >= _requiredPhotos) return;
     final bytes = await _camera.currentState?.takePhoto();
     if (!mounted) return;
     if (bytes != null) {
@@ -57,8 +57,8 @@ class _RegisterStudentScreenState extends ConsumerState<RegisterStudentScreen> {
     String? err;
     if (code.isEmpty || name.isEmpty || _group == null) {
       err = 'Fill in ID, name and group';
-    } else if (_photos.length < _minPhotos) {
-      err = 'Take at least $_minPhotos face photos';
+    } else if (_photos.length < _requiredPhotos) {
+      err = 'Take $_requiredPhotos face photos (front, left, right)';
     } else if (people.any((p) => p.code.toLowerCase() == code.toLowerCase())) {
       err = 'This ID already exists';
     }
@@ -100,23 +100,27 @@ class _RegisterStudentScreenState extends ConsumerState<RegisterStudentScreen> {
         ),
         const SizedBox(height: 12),
         Row(children: [
-          for (var i = 0; i < _maxPhotos; i++)
+          for (var i = 0; i < _requiredPhotos; i++)
             Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: _PhotoSlot(
-                bytes: i < _photos.length ? _photos[i] : null,
-                onRemove: () => setState(() => _photos.removeAt(i)),
-              ),
+              padding: const EdgeInsets.only(right: 12),
+              child: Column(children: [
+                _PhotoSlot(
+                  bytes: i < _photos.length ? _photos[i] : null,
+                  onRemove: () => setState(() => _photos.removeAt(i)),
+                ),
+                const SizedBox(height: 4),
+                Text(_photoLabels[i], style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+              ]),
             ),
         ]),
         const SizedBox(height: 8),
         Text(
-          '${_photos.length} / $_maxPhotos photos · take at least $_minPhotos (front, left, right). Tap a photo to remove it.',
+          '${_photos.length} / $_requiredPhotos photos · front, left and right. Tap a photo to remove it.',
           style: const TextStyle(color: AppColors.muted, fontSize: 12),
         ),
         const SizedBox(height: 12),
         FilledButton.icon(
-          onPressed: _photos.length >= _maxPhotos ? null : _capture,
+          onPressed: _photos.length >= _requiredPhotos ? null : _capture,
           icon: const Icon(Icons.camera_alt_outlined),
           label: const Text('Capture photo'),
         ),
@@ -147,7 +151,7 @@ class _RegisterStudentScreenState extends ConsumerState<RegisterStudentScreen> {
           ),
         const SizedBox(height: 20),
         FilledButton(
-          onPressed: _saving ? null : _save,
+          onPressed: (_saving || _photos.length < _requiredPhotos) ? null : _save,
           child: _saving
               ? const SizedBox(
                   width: 22,
@@ -183,8 +187,8 @@ class _PhotoSlot extends StatelessWidget {
     return GestureDetector(
       onTap: b == null ? null : onRemove,
       child: Container(
-        width: 56,
-        height: 56,
+        width: 72,
+        height: 72,
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           color: AppColors.tile,

@@ -1,8 +1,14 @@
 import 'package:flutter/material.dart';
 import '../core/theme/app_theme.dart';
-import 'app_sidebar.dart';
+
+class NavItem {
+  const NavItem(this.icon, this.label);
+  final IconData icon;
+  final String label;
+}
 
 /// Logo pill, a centre pill with the page names, and the user pill.
+/// This is the only navigation bar on desktop.
 class TopBar extends StatelessWidget {
   const TopBar({
     super.key,
@@ -11,14 +17,14 @@ class TopBar extends StatelessWidget {
     required this.onSelect,
     required this.onSignOut,
   });
-  final List<SidebarItem> items;
+  final List<NavItem> items;
   final int selected;
   final ValueChanged<int> onSelect;
   final VoidCallback onSignOut;
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(16, 16, 24, 8),
+        padding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
         child: Row(children: [
           _Pill(
             child: Row(mainAxisSize: MainAxisSize.min, children: [

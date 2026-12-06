@@ -26,7 +26,7 @@ class PageScaffold extends StatelessWidget {
     return Scaffold(
       body: SafeArea(
         child: Padding(
-          padding: EdgeInsets.fromLTRB(desktop ? 16 : 20, desktop ? 8 : 12, desktop ? 24 : 20, 20),
+          padding: EdgeInsets.fromLTRB(desktop ? 24 : 20, desktop ? 8 : 12, desktop ? 24 : 20, 20),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
               if (Navigator.of(context).canPop())
