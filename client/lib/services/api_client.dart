@@ -64,7 +64,7 @@ class ApiClient {
   }
 
   /// Sends a GET request to [path] and decodes the JSON response.
-  Future> get(
+  Future<dynamic> get(
     String path, {
     Map<String, String>? queryParams,
   }) async {
