@@ -32,26 +32,38 @@ class HistoryScreen extends ConsumerWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         AppCard(
           child: Wrap(spacing: 12, runSpacing: 12, crossAxisAlignment: WrapCrossAlignment.center, children: [
-            DropdownMenu<String>(
-              key: ValueKey('g${filter.group}'),
-              initialSelection: filter.group ?? '',
-              label: const Text('Group'),
-              dropdownMenuEntries: [
-                const DropdownMenuEntry(value: '', label: 'All groups'),
-                for (final g in groups) DropdownMenuEntry(value: g, label: g),
-              ],
-              onSelected: (v) => notifier.state = filter.withGroup(v == null || v.isEmpty ? null : v),
-            ),
-            DropdownMenu<String>(
-              key: ValueKey('s${filter.subject}'),
-              initialSelection: filter.subject ?? '',
-              label: const Text('Subject'),
-              dropdownMenuEntries: [
-                const DropdownMenuEntry(value: '', label: 'All subjects'),
-                for (final s in subjects) DropdownMenuEntry(value: s, label: s),
-              ],
-              onSelected: (v) => notifier.state = filter.withSubject(v == null || v.isEmpty ? null : v),
-            ),
+            SizedBox(
+                  width: 200,
+                  child: DropdownButtonFormField<String>(
+                    key: ValueKey('g${filter.group}'),
+                    initialValue: filter.group ?? '',
+                    isExpanded: true,
+                    borderRadius: BorderRadius.circular(16),
+                    decoration: const InputDecoration(labelText: 'Group'),
+                    items: [
+                      const DropdownMenuItem(value: '', child: Text('All groups')),
+                      for (final g in groups) DropdownMenuItem(value: g, child: Text(g)),
+                    ],
+                    onChanged: (v) =>
+                        notifier.state = filter.withGroup(v == null || v.isEmpty ? null : v),
+                  ),
+                ),
+            SizedBox(
+                  width: 200,
+                  child: DropdownButtonFormField<String>(
+                    key: ValueKey('s${filter.subject}'),
+                    initialValue: filter.subject ?? '',
+                    isExpanded: true,
+                    borderRadius: BorderRadius.circular(16),
+                    decoration: const InputDecoration(labelText: 'Subject'),
+                    items: [
+                      const DropdownMenuItem(value: '', child: Text('All subjects')),
+                      for (final s in subjects) DropdownMenuItem(value: s, child: Text(s)),
+                    ],
+                    onChanged: (v) =>
+                        notifier.state = filter.withSubject(v == null || v.isEmpty ? null : v),
+                  ),
+                ),
             OutlinedButton.icon(
               icon: const Icon(Icons.date_range),
               label: Text(range == null ? 'Any date' : '${dm(range.start)} – ${dm(range.end)}'),

@@ -15,12 +15,24 @@ class AppColors {
   static const orangeDark = Color(0xFFE8531C);
 }
 
+OutlineInputBorder _outline(Color color, [double width = 1]) => OutlineInputBorder(
+      borderRadius: BorderRadius.circular(16),
+      borderSide: BorderSide(color: color, width: width),
+    );
+
 ThemeData buildTheme() {
   final scheme = ColorScheme.fromSeed(seedColor: AppColors.orange).copyWith(
     primary: AppColors.accent,
     onPrimary: Colors.white,
     surface: AppColors.surface,
     onSurface: AppColors.ink,
+    // Neutral surfaces: dialogs, menus and pickers use these (no orange tint).
+    surfaceContainerLowest: AppColors.surface,
+    surfaceContainerLow: AppColors.surface,
+    surfaceContainer: AppColors.surface,
+    surfaceContainerHigh: AppColors.surface,
+    surfaceContainerHighest: AppColors.tile,
+    outline: const Color(0xFF9A9A9A),
   );
   final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(16));
   return ThemeData(
@@ -30,10 +42,23 @@ ThemeData buildTheme() {
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: AppColors.surface,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: AppColors.border),
-      ),
+      // One shape for every field (text fields and dropdowns).
+      border: _outline(AppColors.border),
+      enabledBorder: _outline(const Color(0xFFCFCFCF)),
+      focusedBorder: _outline(AppColors.ink, 1.5),
+    ),
+    dialogTheme: DialogThemeData(
+      backgroundColor: AppColors.surface,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+    ),
+    popupMenuTheme: const PopupMenuThemeData(
+      color: AppColors.surface,
+      surfaceTintColor: Colors.transparent,
+    ),
+    datePickerTheme: const DatePickerThemeData(
+      backgroundColor: AppColors.surface,
+      surfaceTintColor: Colors.transparent,
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(minimumSize: const Size(88, 48), shape: shape),

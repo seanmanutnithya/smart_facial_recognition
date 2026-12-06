@@ -136,13 +136,15 @@ class _RegisterStudentScreenState extends ConsumerState<RegisterStudentScreen> {
         const SizedBox(height: 14),
         TextField(controller: _name, decoration: const InputDecoration(labelText: 'Full name')),
         const SizedBox(height: 14),
-        DropdownMenu<String>(
+        // Same InputDecoration as the text fields, so radius, height and border match.
+        DropdownButtonFormField<String>(
           key: ValueKey(_group),
-          expandedInsets: EdgeInsets.zero,
-          initialSelection: _group,
-          label: const Text('Group'),
-          dropdownMenuEntries: [for (final g in groups) DropdownMenuEntry(value: g, label: g)],
-          onSelected: (v) => setState(() => _group = v),
+          initialValue: _group,
+          isExpanded: true,
+          borderRadius: BorderRadius.circular(16),
+          decoration: const InputDecoration(labelText: 'Group'),
+          items: [for (final g in groups) DropdownMenuItem(value: g, child: Text(g))],
+          onChanged: (v) => setState(() => _group = v),
         ),
         if (_error != null)
           Padding(

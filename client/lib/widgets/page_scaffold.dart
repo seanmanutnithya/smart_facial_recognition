@@ -20,6 +20,8 @@ class PageScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final desktop = isDesktop(context);
+    // Only pages pushed on top of the app shell get a back arrow.
+    final showBack = ModalRoute.of(context)?.isFirst == false;
     final titleStyle = desktop
         ? Theme.of(context).textTheme.headlineMedium
         : Theme.of(context).textTheme.headlineSmall;
@@ -29,7 +31,7 @@ class PageScaffold extends StatelessWidget {
           padding: EdgeInsets.fromLTRB(desktop ? 24 : 20, desktop ? 8 : 12, desktop ? 24 : 20, 20),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              if (Navigator.of(context).canPop())
+              if (showBack)
                 IconButton(
                     tooltip: 'Back',
                     onPressed: () => Navigator.of(context).maybePop(),
