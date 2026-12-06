@@ -1,7 +1,8 @@
 import cv2
-import numpy as np
-from insightface.app import FaceAnalysis
 import onnxruntime as ort
+import numpy as np
+
+from insightface.app import FaceAnalysis
 
 _Orig = ort.InferenceSession
 def _limited(*args, **kwargs):
