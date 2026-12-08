@@ -1,4 +1,4 @@
-import '../../services/backend_service.dart';
+import '../services/backend_service.dart';
 
 /// Represents a single facial recognition or attendance log entry.
 class RecognitionLog {
@@ -65,7 +65,7 @@ class LogsController {
 
       if (rawList is List) {
         _logs = rawList
-            .whereType>()
+            .whereType<Map<String, dynamic>>()
             .map(RecognitionLog.fromJson)
             .toList();
       } else {

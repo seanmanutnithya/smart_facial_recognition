@@ -1,6 +1,6 @@
 import '../services/api_client.dart';
 import '../services/backend_service.dart';
-import '../validation/validators.dart';
+import '../validation/validator.dart';
 
 /// Manages authentication state, login/logout flow, and session token wiring.
 class AuthManager {

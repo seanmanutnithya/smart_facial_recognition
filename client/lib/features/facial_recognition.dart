@@ -1,6 +1,7 @@
 import 'dart:io';
-import '../../services/ai_service.dart';
-import '../../validation/validator.dart';
+import '../services/ai_service.dart';
+import '../services/api_client.dart';
+import '../validation/validator.dart';
 
 /// Represents a parsed facial recognition response from the AI service.
 class RecognitionResult {
@@ -83,7 +84,7 @@ class FacialRecognitionController {
       _lastResult = parsed;
       return parsed;
     } catch (e) {
-      _errorMessage = e.toString();
+      _errorMessage = e is ApiException? e.message : e.toString();
       return null;
     } finally {
       _isLoading = false;
