@@ -3,6 +3,7 @@ from typing import Any
 
 import jwt
 from pwdlib import PasswordHash
+from pwdlib.exceptions import UnknownHashError
 
 from components.src.config.config import settings
 from components.src.constant.constants import (
@@ -25,7 +26,10 @@ class SecurityService:
     @staticmethod
     def verify_password(plain_password: str, hashed_password: str) -> bool:
         """Verify a plain-text password against a stored hash."""
-        return password_hasher.verify(plain_password, hashed_password)
+        try:
+            return password_hasher.verify(plain_password, hashed_password)
+        except UnknownHashError:
+            return False
 
     @staticmethod
     def create_token(

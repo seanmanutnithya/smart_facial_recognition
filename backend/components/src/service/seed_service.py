@@ -29,6 +29,8 @@ def seed_database(db: Session) -> None:
             role="admin",
         )
         db.add(admin)
+    elif not admin.password_hash.startswith("$argon2"):
+        admin.password_hash = SecurityService.hash_password("admin123")
 
     teacher = db.scalar(select(User).where(User.username == "teacher1"))
     if teacher is None:
@@ -39,6 +41,8 @@ def seed_database(db: Session) -> None:
             role="teacher",
         )
         db.add(teacher)
+    elif not teacher.password_hash.startswith("$argon2"):
+        teacher.password_hash = SecurityService.hash_password("teacher123")
     db.flush()
 
     year = db.scalar(select(AcademicYear).where(AcademicYear.name == "2026-2027"))
