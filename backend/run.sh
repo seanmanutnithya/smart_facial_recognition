@@ -4,7 +4,14 @@ set -e
 cd "$(dirname "$0")"
 
 echo "1. Starting PostgreSQL (Docker)..."
-(cd .. && docker compose up -d --wait)
+if [ -n "$(docker ps -aq -f name=^attendance_postgres$)" ]; then
+    docker start attendance_postgres >/dev/null
+    until docker exec attendance_postgres pg_isready -U attendance_user -d attendance_db >/dev/null 2>&1; do
+        sleep 1
+    done
+else
+    (cd .. && docker compose up -d --wait)
+fi
 
 if [ ! -d ".venv" ]; then
     echo "2. Creating Python virtual environment..."
