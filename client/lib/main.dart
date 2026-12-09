@@ -1,35 +1,26 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:provider/provider.dart';
-import 'providers/app_provider.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'auth/auth_provider.dart';
+import 'core/theme/app_theme.dart';
+import 'screens/app_shell.dart';
+import 'screens/login_screen.dart';
 
-Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+void main() => runApp(const ProviderScope(child: App()));
 
-  // Load environment variables from client/.env before initializing API clients.
-  await dotenv.load(fileName: '.env');
-
-  runApp(
-    ChangeNotifierProvider<AppProvider>(
-      create: (_) => AppProvider.create(),
-      child: const SmartFacialApp(),
-    ),
-  );
-}
-
-/// Root widget for the Smart Facial System client application.
-class SmartFacialApp extends StatelessWidget {
-  const SmartFacialApp({super.key});
+class App extends ConsumerWidget {
+  const App({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final auth = ref.watch(authControllerProvider);
     return MaterialApp(
-      title: 'Smart Facial System',
+      title: 'Face Attendance',
       debugShowCheckedModeBanner: false,
-      home: const Scaffold(
-        body: Center(
-          child: Text('Smart Facial System Ready'),
-        ),
+      theme: buildTheme(),
+      home: auth.when(
+        loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
+        error: (_, __) => const LoginScreen(),
+        data: (token) => token == null ? const LoginScreen() : const AppShell(),
       ),
     );
   }

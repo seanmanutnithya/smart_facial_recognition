@@ -1,20 +1,5 @@
-# Environment variables
+face/
 .env
-.env.*
-!.env.example
-
-# Python
 __pycache__/
 *.pyc
-.venv/
-
-# Flutter
-.dart_tool/
-.flutter-plugins
-.flutter-plugins-dependencies
-build/
-
-# Face data
-face/
-
-.env
+.DS_Store
