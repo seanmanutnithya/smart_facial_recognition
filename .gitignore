@@ -1,1 +1,8 @@
+<<<<<<< HEAD
 face/
+=======
+.env
+__pycache__/
+*.pyc
+.DS_Store
+>>>>>>> origin/client
