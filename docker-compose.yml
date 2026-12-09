@@ -1,0 +1,11 @@
+
+  ai:
+    build: ./ai
+    env_file: ./ai/.env
+    environment:
+      FACE_DIR: /data/face
+    volumes:
+      - ./face:/data/face
+      - insightface_models:/root/.insightface   # keeps the downloaded models
+    ports:
+      - "8001:8001"
