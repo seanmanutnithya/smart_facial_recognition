@@ -1,11 +1,32 @@
-
-  ai:
-    build: ./ai
-    env_file: ./ai/.env
-    environment:
-      FACE_DIR: /data/face
-    volumes:
-      - ./face:/data/face
-      - insightface_models:/root/.insightface   # keeps the downloaded models
+services:
+  backend:
+    build: ./backend
     ports:
-      - "8001:8001"
+      - "8000:8000"
+    volumes:
+      - insightface_models:/root/.insightface # model is downloaded once (~300 MB)
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/health')",
+        ]
+      interval: 30s
+      timeout: 5s
+      start_period: 120s
+
+  client:
+    build:
+      context: ./client
+      args:
+        API_BASE_URL: ${API_BASE_URL:-/api/v1}
+        USE_MOCK: ${USE_MOCK:-true}
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+
+volumes:
+  insightface_models:
