@@ -51,4 +51,21 @@ def get_embedding(image_bytes: bytes):
     face = faces[0]
     if face.det_score < 0.6:
         return None, "LOW_QUALITY_IMAGE"
+
     return face.normed_embedding, None
+
+def get_embedding_with_score(image_bytes: bytes) -> tuple[list[float] | None, float, str | None]:
+    """Returns (embedding_list, quality_score, error)"""
+    img = decode(image_bytes)
+    if img is None: 
+        return None, 0.0, "INVALID_IMAGE"
+
+    faces = app.get(img)
+    if len(faces) == 0: return None,0.0,"NO_FACE_DETECTED"
+    if len(faces) > 1: return None,0.0, "MULTIPLE_FACES"
+
+    face = faces[0]
+    score = float(face.det_score)
+    if score < 0.6 : return None, score, "LOW_QUALITY_IMAGE"
+
+    return face.normed_embedding.tolist(),score,None
