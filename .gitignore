@@ -1,5 +1,5 @@
 face/
+doc/
+__pycache__
 .env
-__pycache__/
-*.pyc
-.DS_Store
+.env.example

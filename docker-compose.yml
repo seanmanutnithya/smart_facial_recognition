@@ -4,9 +4,15 @@ services:
     ports:
       - "8000:8000"
     volumes:
-      - insightface_models:/root/.insightface   # model is downloaded once (~300 MB)
+      - insightface_models:/root/.insightface # model is downloaded once (~300 MB)
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/health')"]
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/health')",
+        ]
       interval: 30s
       timeout: 5s
       start_period: 120s

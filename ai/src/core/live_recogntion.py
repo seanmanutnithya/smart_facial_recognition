@@ -57,8 +57,9 @@ def live_recognition(source=None):
 
                     # fake face detection
                     spoof = spoofer.predict(small,face.bbox)
-                    if not spoof.is_real or spoof.confidence < THRESHOLD :
+                    if not spoof.is_real :
                         new.append(((face.bbox / SCALE).astype(int),"Fake",spoof.confidence))
+                        # print("Fake face detected")
                         continue
 
                     scores = matrix @ face.normed_embedding
@@ -106,7 +107,6 @@ def live_recognition(source=None):
                 current = list(results)
 
             for (x1, y1, x2, y2), name, score in current:
-
                 # color = (0, 200, 0) if name != "Unknown" else (0, 0, 255)
                 if name == "Fake" :
                     color = (0,0,255)
@@ -116,7 +116,7 @@ def live_recognition(source=None):
                 
                 cv2.rectangle(frame, (x1, y1), (x2, y2), color, 2)
                 cv2.rectangle(frame, (x1, y1 - 28), (x2, y1), color, -1)
-                cv2.putText(frame, f"{name} ({score:.2f})", (x1 + 4, y1 - 8),
+                cv2.putText(frame, f"{name} ({-1 if name == "Fake" else score:.2f})", (x1 + 4, y1 - 8),
                             cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 2)
 
             if not cam.is_fresh():
