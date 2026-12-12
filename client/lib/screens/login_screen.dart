@@ -37,53 +37,34 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           constraints: const BoxConstraints(maxWidth: 400),
           child: Padding(
             padding: const EdgeInsets.all(28),
-            child: AutofillGroup(
-              child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const Text('Welcome back',
-                        style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700)),
-                    const SizedBox(height: 4),
-                    const Text('Sign in to take attendance.'),
-                    const SizedBox(height: 24),
-                    TextField(
-                      controller: _user,
-                      autofocus: true,
-                      textInputAction: TextInputAction.next,
-                      autofillHints: const [AutofillHints.username],
-                      decoration: const InputDecoration(labelText: 'Staff ID or email'),
-                      // Enter: submit when the password is already typed, otherwise go to it.
-                      onSubmitted: (_) => _pass.text.isEmpty ? _passFocus.requestFocus() : _submit(),
-                    ),
-                    const SizedBox(height: 14),
-                    TextField(
-                      controller: _pass,
-                      focusNode: _passFocus,
-                      obscureText: true,
-                      textInputAction: TextInputAction.done,
-                      autofillHints: const [AutofillHints.password],
-                      decoration: const InputDecoration(labelText: 'Password'),
-                      onSubmitted: (_) => _submit(),
-                    ),
-                    if (auth.hasError)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 12),
-                        child: Text('Wrong Staff ID/email or password.',
-                            style: TextStyle(color: Theme.of(context).colorScheme.error)),
-                      ),
-                    const SizedBox(height: 20),
-                    FilledButton(
-                      onPressed: auth.isLoading ? null : _submit,
-                      child: auth.isLoading
-                          ? const SizedBox(
-                              width: 22,
-                              height: 22,
-                              child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                          : const Text('Sign in'),
-                    ),
-                  ]),
-            ),
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              const Text('Welcome back', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 4),
+              const Text('Sign in to take attendance.'),
+              const SizedBox(height: 24),
+              TextField(controller: _user, decoration: const InputDecoration(labelText: 'Staff ID or email')),
+              const SizedBox(height: 14),
+              TextField(
+                controller: _pass,
+                obscureText: true,
+                decoration: const InputDecoration(labelText: 'Password'),
+              ),
+              if (auth.hasError)
+                Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: Text('Sign-in failed. Check your details.',
+                      style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                ),
+              const SizedBox(height: 20),
+              FilledButton(
+                onPressed: auth.isLoading
+                    ? null
+                    : () => ref.read(authControllerProvider.notifier).login(_user.text.trim(), _pass.text),
+                child: auth.isLoading
+                    ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))
+                    : const Text('Sign in'),
+              ),
+            ]),
           ),
         ),
       ),

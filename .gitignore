@@ -1,3 +1,4 @@
+face/
 .env
 __pycache__/
 *.pyc
