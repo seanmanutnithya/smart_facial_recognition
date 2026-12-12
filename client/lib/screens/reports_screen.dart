@@ -56,7 +56,7 @@ class ReportsScreen extends ConsumerWidget {
                     Text('${p.late}'),
                     Text('${p.absent}'),
                     Text('${p.excused}'),
-                    StatusChip(pct(p.rate), _kind(p.rate)),
+                    p.total == 0 ? const StatusChip('New', ChipKind.grey) : StatusChip(pct(p.rate), _kind(p.rate)),
                   ],
               ],
             ),

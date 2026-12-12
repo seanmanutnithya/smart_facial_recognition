@@ -28,6 +28,9 @@ class AttendanceRecord {
 
   bool get isUnknown => person == null;
 
+  AttendanceRecord withPerson(Person p) => AttendanceRecord(
+      person: p, status: status, checkedInAt: checkedInAt, method: method, confidence: confidence);
+
   AttendanceRecord copyWith({
     AttendanceStatus? status,
     DateTime? checkedInAt,

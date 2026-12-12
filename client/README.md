@@ -11,6 +11,6 @@ flutter run
 flutter test
 ```
 
-By default, the app uses sample data and accepts any non-empty sign-in
-credentials. For backend setup and build-time API configuration, see the
+By default, the app uses sample data and accepts only the demo accounts
+(`teacher` / `1234` and `admin` / `admin1234`). For backend setup and build-time API configuration, see the
 [project README](../README.md).

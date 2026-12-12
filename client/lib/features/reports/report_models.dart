@@ -21,8 +21,10 @@ class ReportSummary {
   const ReportSummary(this.people);
   final List<PersonSummary> people;
 
-  double get averageRate =>
-      people.isEmpty ? 0 : people.map((p) => p.rate).reduce((a, b) => a + b) / people.length;
+  double get averageRate {
+    final counted = people.where((p) => p.total > 0).toList(); // new students have no sessions yet
+    return counted.isEmpty ? 0 : counted.map((p) => p.rate).reduce((a, b) => a + b) / counted.length;
+  }
   int get attended => people.fold(0, (s, p) => s + p.present + p.late);
   int get absent => people.fold(0, (s, p) => s + p.absent);
 }

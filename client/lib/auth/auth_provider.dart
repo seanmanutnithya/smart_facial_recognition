@@ -4,6 +4,12 @@ import '../core/constants/app_constants.dart';
 import '../features/data_providers.dart';
 import 'token_storage.dart';
 
+/// Demo accounts (Staff ID -> password). Staff IDs are not case-sensitive.
+const _demoAccounts = {
+  'teacher': '1234',
+  'admin': 'admin1234',
+};
+
 final tokenStorageProvider = Provider((_) => TokenStorage());
 
 /// null = signed out, otherwise the token.
@@ -22,8 +28,12 @@ class AuthController extends AsyncNotifier<String?> {
 
   Future<String> _requestToken(String user, String password) async {
     if (AppConstants.useMock) {
-      if (user.isEmpty || password.isEmpty) throw Exception('Enter your details');
-      return 'demo-token'; // demo mode: any non-empty details work
+      // Demo mode accepts only the accounts listed in _demoAccounts.
+      final id = user.trim().toLowerCase();
+      if (_demoAccounts[id] != password) {
+        throw Exception('Wrong Staff ID/email or password');
+      }
+      return 'demo-token-$id';
     }
     final Response res =
         await ref.read(dioProvider).post('/auth/login', data: {'email': user, 'password': password});

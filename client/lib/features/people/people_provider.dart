@@ -6,13 +6,18 @@ import '../attendance/attendance_record.dart';
 import 'person.dart';
 import '../attendance/attendance_provider.dart';
 import '../data_providers.dart';
+import '../reports/report_provider.dart';
 
 class PeopleNotifier extends AsyncNotifier<List<Person>> {
   @override
   Future<List<Person>> build() => ref.read(peopleRepositoryProvider).all();
 
-  Future<void> _reload() async =>
-      state = await AsyncValue.guard(() => ref.read(peopleRepositoryProvider).all());
+  Future<void> _reload() async {
+    state = await AsyncValue.guard(() => ref.read(peopleRepositoryProvider).all());
+    // Today, People and Reports are built from the people list: refresh them too.
+    ref.invalidate(recordsProvider);
+    ref.invalidate(reportProvider);
+  }
 
   Future<void> save(Person p) async {
     await ref.read(peopleRepositoryProvider).save(p);
