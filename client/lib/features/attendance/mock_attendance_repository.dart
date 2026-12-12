@@ -17,13 +17,25 @@ class MockAttendanceRepository implements AttendanceRepository {
   bool _loaded = false;
   int _scans = 0;
 
+  /// Runs on every call: the first time it seeds the demo data, later it adds a
+  /// "not yet" record for anybody registered since (and drops deleted people).
   Future<void> _ensureLoaded() async {
-    if (_loaded) return;
-    _loaded = true;
-    final group = (await _people.all()).where((p) => p.group == _session.group).toList();
+    final people = await _people.all();
     final now = DateTime.now();
-    for (var i = 0; i < group.length; i++) {
-      final p = group[i];
+    final first = !_loaded;
+    _loaded = true;
+    _records.removeWhere((id, _) => !people.any((p) => p.id == id));
+    for (var i = 0; i < people.length; i++) {
+      final p = people[i];
+      if (_records.containsKey(p.id)) {
+        // keep the status but refresh the person (name/group may have been edited)
+        _records[p.id] = _records[p.id]!.withPerson(p);
+        continue;
+      }
+      if (!first) {
+        _records[p.id] = AttendanceRecord(person: p, status: AttendanceStatus.notYet);
+        continue;
+      }
       _records[p.id] = switch (i) {
         0 => AttendanceRecord(
             person: p, status: AttendanceStatus.present, checkedInAt: now.subtract(const Duration(minutes: 12)), confidence: 0.98),
@@ -32,7 +44,7 @@ class MockAttendanceRepository implements AttendanceRepository {
         _ => AttendanceRecord(person: p, status: AttendanceStatus.notYet),
       };
     }
-    _unknown.add(AttendanceRecord.unknown(now.subtract(const Duration(minutes: 3))));
+    if (first) _unknown.add(AttendanceRecord.unknown(now.subtract(const Duration(minutes: 3))));
   }
 
   @override
