@@ -1,33 +1,40 @@
 from contextlib import asynccontextmanager
+from typing import AsyncGenerator
 
-from fastapi import APIRouter, FastAPI
-from fastapi.middleware.cors import CORSMiddleware
+from fastapi import Depends, FastAPI
+from sqlalchemy import text
+from sqlalchemy.orm import Session
 
-from ai.core.face_engine import get_face_engine
-from config.settings import get_settings
-from router import attendance, auth, people
-from utils.errors import register_error_handlers
+from src.components.config.config import settings
+from src.components.config.database import get_db
+from src.components.helper.face_recognizer import FaceRecognizer
+from src.components.middleware.cors import setup_cors
+from src.components.router import api_router
 
 
 @asynccontextmanager
-async def lifespan(_: FastAPI):
-    if get_settings().load_ai_on_startup:
-        get_face_engine().load()      # load the model ONCE at startup, not per request
+async def lifespan(app: FastAPI) -> AsyncGenerator:
+    """Load heavy resources (AI model) once at startup."""
+    FaceRecognizer.get_instance()
     yield
 
 
-app = FastAPI(title="Smart Facial Recognition Attendance API", version="1.0.0", lifespan=lifespan)
-origins = [o.strip() for o in get_settings().cors_origins.split(",")]
-app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["*"], allow_headers=["*"])
-register_error_handlers(app)
+app = FastAPI(
+    title=settings.app_name,
+    version="0.1.0",
+    lifespan=lifespan,
+)
 
-api = APIRouter(prefix="/api/v1")
-api.include_router(auth.router)
-api.include_router(people.router)
-api.include_router(attendance.router)
-app.include_router(api)
+setup_cors(app)
+app.include_router(api_router)
+
+
+@app.get("/")
+def root() -> dict[str, str]:
+    return {"message": "Smart Facial Recognition Attendance API is running!"}
 
 
 @app.get("/health")
-def health():
-    return {"status": "ok"}
+def health_check(db: Session = Depends(get_db)) -> dict[str, str]:
+    db.execute(text("SELECT 1"))
+    return {"status": "ok", "database": "connected"}

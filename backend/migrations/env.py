@@ -3,8 +3,8 @@ from logging.config import fileConfig
 from alembic import context
 from sqlalchemy import engine_from_config, pool, text
 
-from components.src.config.config import settings
-from components.src.model import Base
+from src.components.config.config import settings
+from src.components.models import Base
 
 config = context.config
 config.set_main_option("sqlalchemy.url", settings.database_url)

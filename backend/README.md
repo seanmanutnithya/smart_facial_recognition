@@ -4,15 +4,15 @@
 
 ```text
 backend/
-├── components/
-│   └── src/
+├── src/
+│   └── components/
 │       ├── config/      # Settings & database connection
 │       ├── constant/    # App constants & thresholds
 │       ├── controller/  # Request/response handling
 │       ├── global/      # Flowchart global placeholder (see global/README.md)
 │       ├── helper/      # Security (JWT/Argon2) & FaceRecognizer adapter
 │       ├── middleware/  # Auth dependencies & CORS setup
-│       ├── model/       # SQLAlchemy ORM models
+│       ├── models/      # SQLAlchemy ORM models
 │       ├── router/      # FastAPI APIRouter endpoints
 │       ├── service/     # Business logic & DB seed service
 │       ├── utils/       # Shared serializers
@@ -48,7 +48,7 @@ pip install -r requirements.txt
 
 ```bash
 alembic upgrade head
-python -m components.src.service.seed_service
+python -m src.components.service.seed_service
 ```
 
 ## 4. Run the FastAPI server

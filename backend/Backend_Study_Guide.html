@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Facial Recognition Attendance — Backend Study Guide</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+Khmer:wght@400;600;700&display=swap');
+
+    :root {
+      --primary: #1e40af;
+      --accent: #0f766e;
+      --bg-soft: #f8fafc;
+      --border: #cbd5e1;
+      --text: #1e293b;
+      --muted: #475569;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', 'Noto Sans Khmer', system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      line-height: 1.65;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 32px 28px;
+      background: #ffffff;
+    }
+
+    h1 {
+      color: var(--primary);
+      font-size: 26px;
+      margin-bottom: 4px;
+      border-bottom: 3px solid var(--primary);
+      padding-bottom: 10px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 24px;
+    }
+
+    h2 {
+      color: var(--primary);
+      font-size: 19px;
+      margin-top: 28px;
+      border-left: 4px solid var(--primary);
+      padding-left: 10px;
+      page-break-after: avoid;
+    }
+
+    h3 {
+      color: var(--accent);
+      font-size: 15px;
+      margin-top: 18px;
+      page-break-after: avoid;
+    }
+
+    .card {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin: 14px 0;
+      page-break-inside: avoid;
+    }
+
+    .flow {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 14px 18px;
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      white-space: pre;
+      overflow-x: auto;
+      page-break-inside: avoid;
+    }
+
+    code {
+      background: #f1f5f9;
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.9em;
+      color: #0f172a;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0;
+      font-size: 13.5px;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #eff6ff;
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    tr { page-break-inside: avoid; }
+
+    ul, ol { padding-left: 22px; }
+    li { margin-bottom: 6px; }
+
+    @media print {
+      body { padding: 12px; max-width: 100%; }
+      .page-break { page-break-before: always; }
+    }
+  </style>
+</head>
+<body>
+  <h1>Smart Facial Recognition Attendance — Backend Guide</h1>
+  <div class="subtitle">សៀវភៅណែនាំសម្រាប់អ្នកចាប់ផ្តើមដំបូង (English + ខ្មែរ) — FastAPI · PostgreSQL · pgvector</div>
+
+  <h2>1. Big Picture: What Does the Backend Do? (រូបភាពរួម)</h2>
+  <p>Think of the whole project like a <strong>school reception desk</strong>:</p>
+  <ul>
+    <li><strong>Flutter App (<code>client/</code>)</strong> = The camera &amp; tablet at the classroom door (takes photos and shows the result).</li>
+    <li><strong>Your Backend (<code>backend/</code>)</strong> = The <strong>brain and rulebook</strong> on the server. It checks login, validates data, applies attendance rules (<code>present</code>, <code>late</code>, <code>absent</code>), and talks to the database.</li>
+    <li><strong>AI Module (<code>FaceRecognizer</code>)</strong> = The <strong>eye</strong> that turns a face photo into <strong>512 numbers</strong> (an <em>embedding</em> — like a digital fingerprint of a face).</li>
+    <li><strong>PostgreSQL + <code>pgvector</code></strong> = The <strong>filing cabinet</strong> storing users, students, timetables, face vectors, and attendance records.</li>
+  </ul>
+
+  <div class="card">
+    <strong>1-Minute Explanation for Classmates (សេចក្តីសង្ខេបសម្រាប់ពន្យល់មិត្តភក្តិ):</strong><br />
+    "Our backend is built with <strong>Python (FastAPI)</strong> and <strong>PostgreSQL (with pgvector)</strong>. When the app sends a face photo, the AI turns the face into 512 numbers, PostgreSQL finds the closest matching student, the backend checks if that student belongs to the current class and whether they are on time or late, and saves the attendance record safely."
+  </div>
+
+  <h2>2. How One Request Flows Through Your Code (ដំណើរនៃ Request)</h2>
+  <p>When someone clicks <strong>Login</strong> or scans a <strong>Face</strong>, the request travels through your folders in this exact order:</p>
+  <div class="flow">App (HTTP Request)
+  │
+  ▼
+index.py                   (Entry point — starts FastAPI &amp; connects all routers)
+  │
+  ▼
+router/                    (Finds the right URL, e.g. POST /api/v1/attendance/scan)
+  │
+  ▼
+middleware/                (Security guard — checks JWT token: is user logged in?)
+  │
+  ▼
+validate/                  (Data checker — checks JSON types with Pydantic)
+  │
+  ▼
+controller/                (Coordinator — receives request, calls service, returns response)
+  │
+  ▼
+service/                   (Business rules — decides present/late/absent, duplicates)
+  │
+  ▼
+model/ (now models/)  ──▶ PostgreSQL     (Database tables — reads/writes rows using SQLAlchemy)</div>
+
+  <h2>3. Every Folder in <code>backend/</code> Explained Simply (ពន្យល់ Folder នីមួយៗ)</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>File / Folder</th>
+        <th>Simple Meaning (English)</th>
+        <th>ន័យសាមញ្ញ (ខ្មែរ)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>index.py</code></td>
+        <td>Front door that starts FastAPI and warms up the AI model once.</td>
+        <td>ទ្វារចូលដំបូងសម្រាប់បើក Server និងផ្ទុក AI ម្តងពេលចាប់ផ្តើម។</td>
+      </tr>
+      <tr>
+        <td><code>run.sh</code></td>
+        <td>One-command script that starts Docker DB, <code>.venv</code>, migrations, seed data, and server.</td>
+        <td>Script តែមួយសម្រាប់បើក Database និង Server ដោយស្វ័យប្រវត្តិ។</td>
+      </tr>
+      <tr>
+        <td><code>.env</code> / <code>.env.example</code></td>
+        <td>Secret settings (DB password, secret key, AI URL). <code>.env</code> is private; <code>.env.example</code> is a safe template.</td>
+        <td>កន្លែងទុកពាក្យសម្ងាត់ និងការកំណត់ (Database URL, Secret Key)។</td>
+      </tr>
+      <tr>
+        <td><code>config/</code></td>
+        <td>Reads <code>.env</code> (<code>Settings</code>) and connects to PostgreSQL (<code>engine</code>, <code>get_db</code>).</td>
+        <td>អានការកំណត់ពី <code>.env</code> និងភ្ជាប់ទៅ PostgreSQL។</td>
+      </tr>
+      <tr>
+        <td><code>constant/</code></td>
+        <td>Fixed values that never change (<code>SIMILARITY_THRESHOLD = 0.70</code>, token expiry).</td>
+        <td>តម្លៃថេរមិនផ្លាស់ប្តូរ (ដូចជា កម្រិតភាពដូចគ្នានៃមុខ <code>0.70</code>)។</td>
+      </tr>
+      <tr>
+        <td><code>src/components/models/</code></td>
+        <td>Python classes representing your 12 database tables (SQLAlchemy ORM).</td>
+        <td>គំរូតារាង Database ទាំង ១២ នៅក្នុង Python។</td>
+      </tr>
+      <tr>
+        <td><code>validate/</code></td>
+        <td>Pydantic schemas checking incoming/outgoing JSON so bad data is rejected early.</td>
+        <td>អ្នកត្រួតពិនិត្យទិន្នន័យចូល-ចេញ ការពារកុំឱ្យទិន្នន័យខុសទម្រង់ចូលបាន។</td>
+      </tr>
+      <tr>
+        <td><code>router/</code></td>
+        <td>Defines all URL paths (<code>/auth/login</code>, <code>/people</code>, <code>/attendance/scan</code>).</td>
+        <td>កំណត់ផ្លូវ URL ទាំងអស់របស់ API។</td>
+      </tr>
+      <tr>
+        <td><code>controller/</code></td>
+        <td>Coordinates each request, calls services/helpers, and returns JSON or 404/409 errors.</td>
+        <td>អ្នកសម្របសម្រួលទទួល Request ហៅ Service មកធ្វើការ រួចបញ្ជូនលទ្ធផលត្រឡប់។</td>
+      </tr>
+      <tr>
+        <td><code>service/</code></td>
+        <td>The real brain: attendance rules (<code>AttendanceService</code>) and sample data (<code>seed_service</code>).</td>
+        <td>ខួរក្បាលរបស់ប្រព័ន្ធ (ក្បួនកត់ត្រាវត្តមាន៖ មកទាន់ពេល, យឺត, អវត្តមាន)។</td>
+      </tr>
+      <tr>
+        <td><code>middleware/</code></td>
+        <td>Security guard: JWT login check (<code>get_current_user</code>) and CORS (<code>setup_cors</code>).</td>
+        <td>អ្នកយាមទ្វារ៖ ពិនិត្យ Token មុនពេលអនុញ្ញាតឱ្យប្រើ API។</td>
+      </tr>
+      <tr>
+        <td><code>helper/</code></td>
+        <td>Special tools: password hashing + JWT (<code>SecurityService</code>) and AI adapter (<code>FaceRecognizer</code>).</td>
+        <td>ឧបករណ៍ជំនួយពិសេស៖ អ៊ិនគ្រីបពាក្យសម្ងាត់ និងហៅ AI ស្គាល់មុខ។</td>
+      </tr>
+      <tr>
+        <td><code>utils/</code></td>
+        <td>Shared formatters turning database rows into clean JSON responses.</td>
+        <td>មុខងារតូចៗសម្រាប់រៀបចំទម្រង់ទិន្នន័យ JSON។</td>
+      </tr>
+      <tr>
+        <td><code>global/</code></td>
+        <td>Placeholder folder matching your team's flowchart (<code>global</code> is a Python keyword, so shared code lives in <code>constant/</code> &amp; <code>middleware/</code>).</td>
+        <td>Folder តំណាងឱ្យ Flowchart របស់ក្រុម។</td>
+      </tr>
+      <tr>
+        <td><code>migrations/</code></td>
+        <td>Alembic scripts that create/update database tables safely.</td>
+        <td>កំណត់ត្រាផ្លាស់ប្តូររចនាសម្ព័ន្ធ Database (Alembic)។</td>
+      </tr>
+      <tr>
+        <td><code>tests/</code></td>
+        <td>Automated tests (<code>pytest</code>) verifying auth and attendance rules work.</td>
+        <td>តេស្តស្វ័យប្រវត្តិសម្រាប់ផ្ទៀងផ្ទាត់ថា Backend ដើរត្រឹមត្រូវ។</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="page-break"></div>
+
+  <h2>4. The Database: 12 Tables Made Easy (មូលដ្ឋានទិន្នន័យ)</h2>
+  <ol>
+    <li><strong>People &amp; Login (មនុស្ស និងគណនី):</strong>
+      <ul>
+        <li><code>users</code> — Staff who log in (<code>admin</code> or <code>teacher</code>). Passwords are hashed with <strong>Argon2</strong>.</li>
+        <li><code>persons</code> — Students/employees who get scanned. Uses <strong>soft delete</strong> (<code>is_deleted = True</code>) so past attendance is never lost.</li>
+        <li><code>face_embeddings</code> — Stores 512-number vectors (<code>vector(512)</code>) for each person with an HNSW index for fast search.</li>
+      </ul>
+    </li>
+    <li><strong>Groups / Classes (ក្រុម ឬថ្នាក់រៀន):</strong>
+      <ul>
+        <li><code>groups</code> — Classes or departments (e.g., <code>CS-Y3-A</code>).</li>
+        <li><code>group_members</code> — Links which <code>persons</code> belong to which <code>groups</code>.</li>
+      </ul>
+    </li>
+    <li><strong>School Timetable (កាលវិភាគសិក្សា):</strong>
+      <ul>
+        <li><code>academic_years</code>, <code>semesters</code>, <code>subjects</code> — School calendar and courses.</li>
+        <li><code>schedules</code> — Weekly repeating rule (Group + Subject + Teacher + Weekday + Time + Room).</li>
+        <li><code>sessions</code> — One real class on a specific date (status <code>open</code> or <code>closed</code>).</li>
+      </ul>
+    </li>
+    <li><strong>Attendance &amp; Audit Trail (វត្តមាន និងកំណត់ត្រាកែប្រែ):</strong>
+      <ul>
+        <li><code>attendance_records</code> — One outcome per person per session (<code>present</code>, <code>late</code>, <code>absent</code>, <code>excused</code>). <code>UNIQUE (session_id, person_id)</code> prevents duplicate check-ins.</li>
+        <li><code>audit_logs</code> — Saves <code>old_value</code> and <code>new_value</code> whenever a teacher/admin manually edits attendance.</li>
+      </ul>
+    </li>
+  </ol>
+
+  <h2>5. How Attendance Rules Work (ក្បួនកត់ត្រាវត្តមាន)</h2>
+  <div class="card">
+    <ol>
+      <li><strong>Extract face:</strong> <code>FaceRecognizer.extract_embedding()</code> turns the photo into 512 numbers.</li>
+      <li><strong>Search DB:</strong> <code>pgvector</code> finds the closest face using cosine similarity (must be <code>&ge; 0.70</code>, else <code>unknown</code>).</li>
+      <li><strong>Check group:</strong> Must belong to the session's group (else <code>not_in_session_group</code>).</li>
+      <li><strong>Check duplicate:</strong> Already scanned in this session? Returns <code>already_checked_in</code>.</li>
+      <li><strong>Present vs Late:</strong> Within <code>start_time + 10 min</code> &rarr; <code>present</code>; after &rarr; <code>late</code>.</li>
+      <li><strong>Close session:</strong> Auto-marks everyone who never scanned as <code>absent</code> (<code>method = "auto"</code>).</li>
+    </ol>
+  </div>
+
+  <h2>6. Class Presentation Q&amp;A Cheat Sheet (សំណួរ-ចម្លើយ)</h2>
+  <ul>
+    <li><strong>Why FastAPI?</strong> Fast, validates JSON automatically with Pydantic, and builds live Swagger docs at <code>/docs</code>.</li>
+    <li><strong>How does PostgreSQL match faces?</strong> AI converts each face into 512 numbers, and <code>pgvector</code> finds the closest match in milliseconds using cosine distance.</li>
+    <li><strong>What stops duplicate check-ins or wrong-class scans?</strong> <code>AttendanceService</code> checks <code>group_members</code>, existing records, and the database <code>UNIQUE (session_id, person_id)</code> constraint.</li>
+    <li><strong>Why <code>audit_logs</code> and <code>is_deleted</code>?</strong> Soft delete keeps attendance history safe, and <code>audit_logs</code> tracks every manual edit for accountability.</li>
+  </ul>
+
+  <h2>7. What to Learn Next (ផែនទីសិក្សាបន្ថែម)</h2>
+  <ol>
+    <li><strong>Python Basics &amp; OOP:</strong> Classes, methods, type hints, <code>async</code> / <code>await</code>.</li>
+    <li><strong>HTTP &amp; REST APIs:</strong> <code>GET</code>, <code>POST</code>, <code>PUT</code>, <code>PATCH</code>, <code>DELETE</code>, JSON, status codes (<code>200</code>, <code>201</code>, <code>401</code>, <code>404</code>, <code>422</code>).</li>
+    <li><strong>FastAPI + Pydantic:</strong> Routes, <code>Depends()</code>, and <code>BaseModel</code> schemas (<code>validate/</code>).</li>
+    <li><strong>SQL + SQLAlchemy + Alembic:</strong> Primary/Foreign keys, joins, ORM models (<code>model/</code>), and migrations.</li>
+    <li><strong>Auth (Argon2 + JWT):</strong> Password hashing and Bearer tokens (<code>Authorization: Bearer &lt;token&gt;</code>).</li>
+    <li><strong>Vectors &amp; <code>pgvector</code>:</strong> Basic idea of cosine similarity between 512-number lists.</li>
+  </ol>
+</body>
+</html>
