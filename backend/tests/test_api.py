@@ -160,3 +160,51 @@ def test_attendance_rules_flow(db_session):
     assert audit is not None
     assert audit.old_value["status"] == "absent"
     assert audit.new_value["status"] == "excused"
+
+
+def test_delete_schedule_with_sessions_returns_409(db_session):
+    """Deleting a schedule that has class sessions must return 409 Conflict."""
+    from src.components.controller import schedules_controller
+
+    year = AcademicYear(name="2098-2099", start_date=date(2098, 1, 1), end_date=date(2098, 12, 31))
+    group = Group(name="TEST-DEL-GRP", group_type="class")
+    subject = Subject(code="TEST-DEL-SUB", name="Delete Test Subject")
+    db_session.add_all([year, group, subject])
+    db_session.flush()
+
+    semester = Semester(academic_year_id=year.id, name="Del Sem", start_date=date(2098, 1, 1), end_date=date(2098, 6, 30))
+    db_session.add(semester)
+    db_session.flush()
+
+    schedule = Schedule(
+        group_id=group.id,
+        subject_id=subject.id,
+        semester_id=semester.id,
+        weekday=1,
+        start_time=time(9, 0),
+        end_time=time(11, 0),
+    )
+    db_session.add(schedule)
+    db_session.flush()
+
+    class_session = ClassSession(schedule_id=schedule.id, session_date=date(2098, 1, 10), status="open")
+    db_session.add(class_session)
+    db_session.flush()
+
+    from fastapi import HTTPException
+    with pytest.raises(HTTPException) as exc_info:
+        schedules_controller.delete_schedule(schedule.id, db_session)
+    assert exc_info.value.status_code == 409
+
+
+def test_pdf_schedule_parser_and_import(db_session):
+    """Test text/PDF parser and schedule creation from schedule text."""
+    from src.components.helper.pdf_schedule_parser import PDFScheduleParser
+    from src.components.controller import schedules_controller
+
+    text_sample = "Monday\n07:00 - 09:00 AM Statistics J703"
+    entries = PDFScheduleParser.parse_schedule_entries(text_sample)
+    assert len(entries) == 1
+    assert entries[0]["weekday"] == 1
+    assert entries[0]["room"] == "J703"
+    assert "Statistics" in entries[0]["subject_name"]

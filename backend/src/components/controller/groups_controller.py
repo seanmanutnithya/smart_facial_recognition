@@ -1,8 +1,8 @@
 from fastapi import HTTPException, status
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from src.components.models.academic import Group, GroupMember
+from src.components.models.academic import Group, GroupMember, Schedule
 from src.components.models.person import Person
 from src.components.validate.people import GroupCreate, GroupMemberAdd, GroupUpdate
 
@@ -52,8 +52,16 @@ def update_group(group_id: int, body: GroupUpdate, db: Session) -> Group:
 
 
 def delete_group(group_id: int, db: Session) -> None:
-    """Delete a group and its memberships (CASCADE)."""
+    """Delete a group and its memberships (CASCADE), provided it has no linked schedules."""
     group = _get_group_or_404(group_id, db)
+    has_schedules = (
+        db.scalar(select(func.count()).where(Schedule.group_id == group_id)) > 0
+    )
+    if has_schedules:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Cannot delete group assigned to existing schedules",
+        )
     db.delete(group)
     db.commit()
 

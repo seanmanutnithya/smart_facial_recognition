@@ -1,9 +1,10 @@
 from datetime import date
 
-from fastapi import HTTPException
-from sqlalchemy import select
+from fastapi import HTTPException, UploadFile, status
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session, joinedload
 
+from src.components.helper.pdf_schedule_parser import PDFScheduleParser
 from src.components.models.academic import Group, Schedule, Semester, Subject
 from src.components.models.academic import Session as ClassSession
 from src.components.models.user import User
@@ -59,6 +60,61 @@ def create_schedule(body: ScheduleCreate, db: Session) -> ScheduleOut:
     return to_schedule_out(schedule)
 
 
+async def import_schedules_from_pdf(
+    group_id: int,
+    semester_id: int,
+    file: UploadFile,
+    db: Session,
+) -> dict:
+    """Parse a timetable PDF and create schedule entries automatically."""
+    if db.get(Group, group_id) is None:
+        raise HTTPException(status_code=404, detail="Group not found")
+    if db.get(Semester, semester_id) is None:
+        raise HTTPException(status_code=404, detail="Semester not found")
+
+    pdf_bytes = await file.read()
+    text = PDFScheduleParser.extract_text_from_pdf(pdf_bytes)
+    entries = PDFScheduleParser.parse_schedule_entries(text)
+
+    if not entries:
+        raise HTTPException(
+            status_code=400,
+            detail="Could not extract any schedule entries from the uploaded PDF",
+        )
+
+    created_schedules = []
+    for entry in entries:
+        sub_name = entry["subject_name"]
+        code = f"SUB-{abs(hash(sub_name)) % 10000:04d}"
+
+        subject = db.scalar(select(Subject).where(Subject.name == sub_name))
+        if subject is None:
+            subject = Subject(code=code, name=sub_name)
+            db.add(subject)
+            db.flush()
+
+        sched = Schedule(
+            group_id=group_id,
+            subject_id=subject.id,
+            semester_id=semester_id,
+            weekday=entry["weekday"],
+            start_time=entry["start_time"],
+            end_time=entry["end_time"],
+            room=entry["room"],
+        )
+        db.add(sched)
+        db.flush()
+        db.refresh(sched, attribute_names=["group", "subject", "teacher"])
+        created_schedules.append(to_schedule_out(sched))
+
+    db.commit()
+    return {
+        "count": len(created_schedules),
+        "schedules": created_schedules,
+        "message": f"Successfully imported {len(created_schedules)} schedule(s) from PDF",
+    }
+
+
 def update_schedule(schedule_id: int, body: ScheduleUpdate, db: Session) -> ScheduleOut:
     """Update a schedule's editable fields."""
     schedule = db.get(Schedule, schedule_id)
@@ -77,6 +133,16 @@ def delete_schedule(schedule_id: int, db: Session) -> None:
     schedule = db.get(Schedule, schedule_id)
     if schedule is None:
         raise HTTPException(status_code=404, detail="Schedule not found")
+
+    has_sessions = (
+        db.scalar(select(func.count()).where(ClassSession.schedule_id == schedule_id)) > 0
+    )
+    if has_sessions:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Cannot delete schedule with existing class sessions",
+        )
+
     db.delete(schedule)
     db.commit()
 

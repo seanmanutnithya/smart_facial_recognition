@@ -1,6 +1,6 @@
 from datetime import date
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, File, Form, Query, UploadFile, status
 from sqlalchemy.orm import Session
 
 from src.components.config.database import get_db
@@ -38,6 +38,20 @@ def create_schedule(
 ) -> ScheduleOut:
     """Create a new weekly schedule rule."""
     return schedules_controller.create_schedule(body, db)
+
+
+@router.post("/schedules/import-pdf", status_code=status.HTTP_201_CREATED)
+async def import_schedules_from_pdf(
+    group_id: int = Form(...),
+    semester_id: int = Form(...),
+    file: UploadFile = File(..., description="Timetable PDF file"),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Upload a timetable PDF to extract and populate class schedules automatically."""
+    return await schedules_controller.import_schedules_from_pdf(
+        group_id, semester_id, file, db
+    )
 
 
 @router.put("/schedules/{schedule_id}", response_model=ScheduleOut)

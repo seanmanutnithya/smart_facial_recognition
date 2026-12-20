@@ -1,8 +1,8 @@
-from fastapi import HTTPException
-from sqlalchemy import select
+from fastapi import HTTPException, status
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from src.components.models.academic import AcademicYear, Semester, Subject
+from src.components.models.academic import AcademicYear, Schedule, Semester, Subject
 from src.components.validate.academic import (
     AcademicYearCreate,
     SemesterCreate,
@@ -48,6 +48,14 @@ def update_subject(subject_id: int, body: SubjectUpdate, db: Session) -> Subject
 
 def delete_subject(subject_id: int, db: Session) -> None:
     subject = _get_subject_or_404(subject_id, db)
+    has_schedules = (
+        db.scalar(select(func.count()).where(Schedule.subject_id == subject_id)) > 0
+    )
+    if has_schedules:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Cannot delete subject assigned to existing schedules",
+        )
     db.delete(subject)
     db.commit()
 
